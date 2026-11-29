@@ -4,6 +4,7 @@ import {
   findPublicUserById,
   publicUserSchema,
   toPublicUserJson,
+  userIdParamsSchema,
 } from '../../lib/users.js'
 
 const getUser: FastifyPluginAsync = async (fastify) => {
@@ -13,15 +14,7 @@ const getUser: FastifyPluginAsync = async (fastify) => {
     '/api/users/:id',
     {
       schema: {
-        params: {
-          type: 'object',
-          required: ['id'],
-          additionalProperties: false,
-          properties: {
-            // Reject bad ids here so Postgres never throws and turns this into a 500.
-            id: { type: 'string', format: 'uuid' },
-          },
-        },
+        params: userIdParamsSchema,
         response: {
           200: publicUserSchema,
           400: errorSchema,

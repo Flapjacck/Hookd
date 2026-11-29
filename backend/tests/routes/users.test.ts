@@ -18,6 +18,9 @@ function createFakeDb(exists = true) {
     bio: 'hello world',
     role: 'admin',
     created_at: CREATED,
+    follower_count: '2',
+    following_count: '3',
+    track_count: '4',
     password_hash: 'secret',
   }
   return {
@@ -54,12 +57,18 @@ test('GET /api/users/:id returns public fields only', async () => {
     'bio',
     'createdAt',
     'displayName',
+    'followerCount',
+    'followingCount',
     'id',
+    'trackCount',
   ])
   assert.strictEqual(body.id, USER_ID)
   assert.strictEqual(body.displayName, 'Public Name')
   assert.strictEqual(body.bio, 'hello world')
   assert.strictEqual(body.createdAt, CREATED.toISOString())
+  assert.strictEqual(body.followerCount, 2)
+  assert.strictEqual(body.followingCount, 3)
+  assert.strictEqual(body.trackCount, 4)
   assert.ok(!('email' in body))
   assert.ok(!('role' in body))
   assert.ok(!('password_hash' in body))

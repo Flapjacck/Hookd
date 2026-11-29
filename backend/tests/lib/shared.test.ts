@@ -27,6 +27,9 @@ test('toPublicUserJson drops email and role even if present on the row', () => {
     bio: 'bio',
     role: 'admin',
     created_at: new Date('2025-01-02T03:04:05.000Z'),
+    follower_count: '2',
+    following_count: '3',
+    track_count: '4',
     password_hash: 'secret',
   } as never)
   assert.deepStrictEqual(json, {
@@ -34,6 +37,9 @@ test('toPublicUserJson drops email and role even if present on the row', () => {
     displayName: 'A',
     bio: 'bio',
     createdAt: '2025-01-02T03:04:05.000Z',
+    followerCount: 2,
+    followingCount: 3,
+    trackCount: 4,
   })
   assert.ok(!('email' in json))
   assert.ok(!('role' in json))
