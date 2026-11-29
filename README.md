@@ -106,9 +106,19 @@ Copy `.env.example` to `.env` and set at least `APP_DB_USER`, `APP_DB_PASSWORD`,
 curl http://localhost:8080/api/users/<id>
 ```
 
-Response **200**: `{ "id", "displayName", "bio", "createdAt" }`. No login is required. Email and role are never included.
+Response **200**: `{ "id", "displayName", "bio", "createdAt", "followerCount", "followingCount", "trackCount" }`. No login is required. Email and role are never included.
 
 A non-UUID id (for example `/api/users/not-a-uuid`) returns **400** with `{ "error": ... }`. An id that is a valid UUID but not in the database returns **404** with `{ "error": "Not Found" }`.
+
+## Follow accounts
+
+```sh
+curl -X PUT -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/users/<user-id>/follow
+curl -X DELETE -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/users/<user-id>/follow
+curl -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/users/<user-id>/follow
+```
+
+Follow and unfollow return **200** with `{ "following": <boolean>, "followerCount": <n> }`; status returns **200** with `{ "following": <boolean> }`. All three routes require login (**401**). Invalid ids return **400**, following yourself returns **400**, and a missing user returns **404**. Repeating follow or unfollow is safe.
 
 ## Upload a track
 
