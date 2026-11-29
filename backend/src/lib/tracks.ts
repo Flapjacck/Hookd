@@ -9,6 +9,7 @@ export type TrackRow = {
   content_type: string
   size_bytes: string
   play_count: string
+  like_count: string
   created_at: Date
   updated_at: Date
   owner_display_name: string
@@ -17,7 +18,9 @@ export type TrackRow = {
 // Shared reads keep the public track fields and owner name consistent.
 export const TRACK_SELECT = `
   t.id, t.owner_id, t.title, t.description, t.object_key,
-  t.content_type, t.size_bytes, t.play_count, t.created_at, t.updated_at,
+  t.content_type, t.size_bytes, t.play_count,
+  (SELECT COUNT(*) FROM likes l WHERE l.track_id = t.id) AS like_count,
+  t.created_at, t.updated_at,
   u.display_name AS owner_display_name
 `
 
@@ -31,6 +34,7 @@ export const trackSchema = {
     contentType: { type: 'string' },
     sizeBytes: { type: 'number' },
     playCount: { type: 'number' },
+    likeCount: { type: 'number' },
     createdAt: { type: 'string', format: 'date-time' },
     updatedAt: { type: 'string', format: 'date-time' },
     owner: {
@@ -103,6 +107,7 @@ export function toTrackJson(row: TrackRow) {
     contentType: row.content_type,
     sizeBytes: Number(row.size_bytes),
     playCount: Number(row.play_count),
+    likeCount: Number(row.like_count),
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
     owner: {
@@ -125,8 +130,8 @@ export async function findTrackById(
   return (rows[0] as TrackRow | undefined) ?? null
 }
 
-type TrackPageOptions = { limit: number; before?: string }
-type TrackPage = { rows: TrackRow[]; nextBefore: string | null }
+export type TrackPageOptions = { limit: number; before?: string }
+export type TrackPage = { rows: TrackRow[]; nextBefore: string | null }
 
 async function listTracks(
   db: Queryable,
@@ -208,7 +213,7 @@ export async function insertTrack(
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *
      )
-     SELECT t.*, u.display_name AS owner_display_name
+     SELECT t.*, 0::bigint AS like_count, u.display_name AS owner_display_name
      FROM t JOIN users u ON u.id = t.owner_id`,
     [
       track.id,
@@ -248,7 +253,7 @@ export async function updateTrack(
        WHERE id = $${values.length - 1} AND owner_id = $${values.length}
        RETURNING *
      )
-     SELECT t.*, u.display_name AS owner_display_name
+     SELECT ${TRACK_SELECT}
      FROM t JOIN users u ON u.id = t.owner_id`,
     values
   )
