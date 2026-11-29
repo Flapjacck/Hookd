@@ -43,10 +43,18 @@ export function toUserJson(row: UserRow) {
 export type PublicUserRow = Pick<
   UserRow,
   'id' | 'display_name' | 'bio' | 'created_at'
->
+> & { follower_count: string; following_count: string; track_count: string }
 
 // Public lookup never selects email or role, so they cannot leak in the row.
-export const PUBLIC_USER_COLUMNS = 'id, display_name, bio, created_at'
+export const PUBLIC_USER_COLUMNS = `id, display_name, bio, created_at,
+  (SELECT COUNT(*) FROM follows WHERE followee_id = users.id) AS follower_count,
+  (SELECT COUNT(*) FROM follows WHERE follower_id = users.id) AS following_count,
+  (SELECT COUNT(*) FROM tracks WHERE owner_id = users.id) AS track_count`
+
+export const userIdParamsSchema = {
+  type: 'object', required: ['id'], additionalProperties: false,
+  properties: { id: { type: 'string', format: 'uuid' } },
+} as const
 
 export const publicUserSchema = {
   type: 'object',
@@ -56,6 +64,9 @@ export const publicUserSchema = {
     displayName: { type: 'string' },
     bio: { type: 'string' },
     createdAt: { type: 'string', format: 'date-time' },
+    followerCount: { type: 'number' },
+    followingCount: { type: 'number' },
+    trackCount: { type: 'number' },
   },
 } as const
 
@@ -65,6 +76,9 @@ export function toPublicUserJson(row: PublicUserRow) {
     displayName: row.display_name,
     bio: row.bio,
     createdAt: row.created_at.toISOString(),
+    followerCount: Number(row.follower_count),
+    followingCount: Number(row.following_count),
+    trackCount: Number(row.track_count),
   }
 }
 
