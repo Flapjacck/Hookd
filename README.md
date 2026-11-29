@@ -121,7 +121,7 @@ curl -X POST \
   http://localhost:8080/api/tracks
 ```
 
-Response **201**: `{ "id", "title", "description", "contentType", "sizeBytes", "playCount", "createdAt", "updatedAt", "owner" }`. Missing or invalid form fields return **400**, a missing or invalid token returns **401**, files over 50 MB return **413**, and an unsupported client or detected audio type returns **415**.
+Response **201**: `{ "id", "title", "description", "contentType", "sizeBytes", "playCount", "likeCount", "createdAt", "updatedAt", "owner" }`. Missing or invalid form fields return **400**, a missing or invalid token returns **401**, files over 50 MB return **413**, and an unsupported client or detected audio type returns **415**.
 
 ## Browse tracks
 
@@ -131,9 +131,20 @@ curl http://localhost:8080/api/tracks/<track-id>
 curl 'http://localhost:8080/api/users/<user-id>/tracks?limit=20&before=<track-id>'
 ```
 
-All routes are public. The list routes return `{ "tracks": [ ... ], "nextBefore": "<track-id>" | null }`, newest first. `limit` is optional (default **20**, maximum **50**) and `before` is an optional track id from `nextBefore`. A track response contains `{ "id", "title", "description", "contentType", "sizeBytes", "playCount", "createdAt", "updatedAt", "owner" }`.
+All routes are public. The list routes return `{ "tracks": [ ... ], "nextBefore": "<track-id>" | null }`, newest first. `limit` is optional (default **20**, maximum **50**) and `before` is an optional track id from `nextBefore`. A track response contains `{ "id", "title", "description", "contentType", "sizeBytes", "playCount", "likeCount", "createdAt", "updatedAt", "owner" }`.
 
 An invalid id, invalid query, or unknown `before` cursor returns **400**. A missing track or user returns **404**. Successful list and get requests return **200**.
+
+## Like tracks
+
+```sh
+curl -X PUT -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/tracks/<track-id>/like
+curl -X DELETE -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/tracks/<track-id>/like
+curl -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/tracks/<track-id>/like
+curl -H "Authorization: Bearer <accessToken>" 'http://localhost:8080/api/me/likes?limit=20&before=<track-id>'
+```
+
+Like and unlike return **200** with `{ "liked": <boolean>, "likeCount": <n> }`; status returns **200** with `{ "liked": <boolean> }`. The liked tracks list returns the usual `{ "tracks": [...], "nextBefore": ... }` page, newest likes first, and includes `likeCount` on each track. All four routes require login (**401**); invalid ids or paging return **400**, and a missing track on the per-track routes returns **404**.
 
 ## Edit or delete a track
 
