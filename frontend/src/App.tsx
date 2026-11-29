@@ -1,6 +1,41 @@
+import { BrowserRouter, Routes, Route } from 'react-router'
+import { AuthProvider } from './context/AuthContext'
+import Header from './components/Header'
+import RequireAuth from './components/RequireAuth'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import SignupPage from './pages/SignupPage'
+import MePage from './pages/MePage'
+import UserProfilePage from './pages/UserProfilePage'
 import ThemePalette from './pages/ThemePalette'
+import NotFoundPage from './pages/NotFoundPage'
 
-// Only the theme page exists for now; routing comes with the real UI
 export default function App() {
-  return <ThemePalette />
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <div className="min-h-screen flex flex-col bg-paper font-sans text-ink">
+          <Header />
+          <main className="flex-1">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              <Route
+                path="/me"
+                element={
+                  <RequireAuth>
+                    <MePage />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/users/:id" element={<UserProfilePage />} />
+              <Route path="/theme" element={<ThemePalette />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </main>
+        </div>
+      </AuthProvider>
+    </BrowserRouter>
+  )
 }

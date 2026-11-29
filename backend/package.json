@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "check:length": "node ../scripts/check-file-lengths.cjs",
     "dev": "node --import tsx/esm src/server.ts",
     "start": "node dist/server.js",
     "test": "node --import tsx --test \"tests/**/*.test.ts\""

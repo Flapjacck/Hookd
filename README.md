@@ -229,6 +229,23 @@ Smoke test from the running backend container:
 docker compose exec backend node dist/scripts/storage-smoke.js
 ```
 
+## Verification & Code Quality
+
+Run the full verification suite locally before committing or opening pull requests:
+
+```sh
+# Cross-platform verification (file lengths <= 250 lines, builds, lints, tests)
+node scripts/verify.cjs
+
+# Or on Unix / Bash
+bash scripts/verify.sh
+```
+
+- **Architecture & API Contracts:** See [`docs/architecture.md`](docs/architecture.md) for network maps, request sequence diagrams, and endpoint specifications.
+- **Security Policy:** See [`SECURITY.md`](SECURITY.md) for prototype vs. cloud security controls and vulnerability handling.
+- **Architecture Decisions:** See [`docs/decisions/`](docs/decisions/README.md) for all accepted ADRs.
+- **Code Simplification:** See [`docs/tools/ponytail.md`](docs/tools/ponytail.md) for maintainability and modularity rules.
+
 ## Continuous integration
 
 GitHub Actions runs on pull requests and pushes to `main`:
