@@ -52,6 +52,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check functional code file lengths (<= 250 lines)
+        run: node ../scripts/check-file-lengths.cjs
+
       - name: TypeScript compile
         run: pnpm build
 
