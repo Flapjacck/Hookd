@@ -25,6 +25,7 @@ function track(id: string, ownerId = OWNER_ID) {
     content_type: 'audio/mpeg',
     size_bytes: '42',
     play_count: '3',
+    like_count: '0',
     created_at: new Date(`2025-01-0${id[0]}T00:00:00Z`),
     updated_at: new Date('2025-01-10T00:00:00Z'),
     owner_display_name: ownerId === OWNER_ID ? 'Owner' : 'Other',
@@ -71,6 +72,7 @@ test('GET /api/tracks/:id returns a public track, invalid ids are 400, and missi
   const ok = await app.fastify.inject({ method: 'GET', url: `/api/tracks/${TRACK_IDS[0]}` })
   assert.strictEqual(ok.statusCode, 200)
   assert.strictEqual(ok.json().owner.displayName, 'Owner')
+  assert.strictEqual(ok.json().likeCount, 0)
   assert.ok(!('objectKey' in ok.json()))
   assert.ok(!('object_key' in ok.json()))
   const invalid = await app.fastify.inject({ method: 'GET', url: '/api/tracks/nope' })
