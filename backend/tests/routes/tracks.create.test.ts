@@ -90,6 +90,7 @@ function fakeDb(shouldFail = false) {
             content_type: params?.[5],
             size_bytes: String(params?.[6]),
             play_count: '0',
+    like_count: '0',
             created_at: NOW,
             updated_at: NOW,
             owner_display_name: 'Uploader',

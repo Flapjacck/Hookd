@@ -29,6 +29,7 @@ function track(ownerId = OWNER_ID) {
     content_type: 'audio/mpeg',
     size_bytes: '42',
     play_count: '0',
+    like_count: '0',
     created_at: NOW,
     updated_at: NOW,
     owner_display_name: ownerId === OWNER_ID ? 'Owner' : 'Other',

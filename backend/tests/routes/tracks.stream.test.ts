@@ -24,6 +24,7 @@ function track(id = TRACK_ID) {
     content_type: 'audio/mpeg',
     size_bytes: '1000',
     play_count: '0',
+    like_count: '0',
     created_at: new Date(),
     updated_at: new Date(),
     owner_display_name: 'Owner',
