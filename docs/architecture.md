@@ -135,7 +135,7 @@ Client <──[ 206 Partial Content + Content-Range ]─────────
 | `/api/me` | PATCH | Bearer | Standard | Update display name or bio | 200, 400, 401 |
 | `/api/me/password` | POST | Bearer | 5 / min / IP | Change account password | 204, 400, 401, 429 |
 | `/api/me/likes` | GET | Bearer | Standard | Paged tracks liked by user | 200, 400, 401 |
-| `/api/me/feed` | GET | Bearer | Standard | Tracks from followed accounts | 200, 400, 401 |
+| `/api/me/feed` | GET | Bearer | Standard | Paged tracks from followed accounts | 200, 400, 401 |
 | `/api/users/:id` | GET | Public | Standard | Public user profile & counts | 200, 400, 404 |
 | `/api/users/:id/tracks` | GET | Public | Standard | Tracks uploaded by specific user | 200, 400, 404 |
 | `/api/users/:id/follow` | PUT | Bearer | Standard | Follow a user | 200, 400, 401, 404 |
