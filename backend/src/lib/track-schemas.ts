@@ -40,6 +40,16 @@ export const trackPageQuerySchema = {
   },
 } as const
 
+export const trackSearchQuerySchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['q'],
+  properties: {
+    ...trackPageQuerySchema.properties,
+    q: { type: 'string', minLength: 2, maxLength: 100 },
+  },
+} as const
+
 export const trackIdParamsSchema = {
   type: 'object',
   required: ['id'],
