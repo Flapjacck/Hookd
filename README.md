@@ -145,6 +145,14 @@ All routes are public. The list routes return `{ "tracks": [ ... ], "nextBefore"
 
 An invalid id, invalid query, or unknown `before` cursor returns **400**. A missing track or user returns **404**. Successful list and get requests return **200**.
 
+## Search tracks
+
+```sh
+curl 'http://localhost:8080/api/search?q=lofi&limit=20&before=<track-id>'
+```
+
+Search is public and matches part of a track title or uploader name, case-insensitively. `q` must be 2 to 100 characters. Paging matches the home list.
+
 ## Like tracks
 
 ```sh
