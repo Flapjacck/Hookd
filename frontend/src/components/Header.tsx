@@ -1,9 +1,15 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../context/useAuth'
 import Logo from './Logo'
 
 export default function Header() {
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleLogout() {
+    await logout()
+    navigate('/')
+  }
 
   return (
     <header className="border-b border-rule bg-paper">
@@ -42,7 +48,7 @@ export default function Header() {
               </Link>
               <button
                 type="button"
-                onClick={() => void logout()}
+                onClick={() => void handleLogout()}
                 className="cursor-pointer rounded border border-rule bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors"
               >
                 Log out
