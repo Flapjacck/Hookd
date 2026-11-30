@@ -11,6 +11,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -31,7 +32,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => navigate(from, { replace: true })}
-            className="cursor-pointer rounded bg-ink px-6 py-3 text-xs font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_#2d3cff] hover:bg-signal transition-all"
+            className="cursor-pointer rounded-md bg-ink px-6 py-3 text-xs font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_#2d3cff] hover:bg-signal transition-all"
           >
             Continue to {from === '/' ? 'Home Feed' : from} &rarr;
           </button>
@@ -71,21 +72,34 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-6 py-12">
-      <div className="rounded-lg border-2 border-ink bg-card p-8 shadow-[6px_6px_0px_0px_rgba(17,17,17,1)]">
-        {/* Editorial Masthead Header */}
+    <div className="relative min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12 flex items-center justify-center">
+      <div className="w-full max-w-lg rounded-xl border-2 border-ink bg-card p-8 shadow-[8px_8px_0px_0px_rgba(17,17,17,1)] transition-all">
+        {/* Animated Soundwave Masthead Header */}
         <div className="border-b-2 border-ink pb-5 text-center">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Logo className="h-8 w-8 text-signal" />
-            <span className="font-serif text-2xl font-black tracking-tight text-ink">
-              HOOKD
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <div className="flex items-end gap-1 h-7 text-signal" aria-hidden>
+              <div className="w-1 bg-signal rounded-full wave-bar-1" />
+              <div className="w-1 bg-signal rounded-full wave-bar-2" />
+              <div className="w-1 bg-signal rounded-full wave-bar-3" />
+            </div>
+            <Logo className="h-9 w-9 text-ink transition-transform hover:scale-110 duration-200" />
+            <div className="flex items-end gap-1 h-7 text-signal" aria-hidden>
+              <div className="w-1 bg-signal rounded-full wave-bar-4" />
+              <div className="w-1 bg-signal rounded-full wave-bar-5" />
+              <div className="w-1 bg-signal rounded-full wave-bar-6" />
+            </div>
+          </div>
+          <div className="flex items-center justify-center gap-2 mb-1">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-signal opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-signal" />
+            </span>
+            <span className="label hook-mark text-[10px] tracking-wider">
+              AUTHENTICATION DESK
             </span>
           </div>
-          <span className="label hook-mark inline-block text-[11px]">
-            AUTHENTICATION DESK
-          </span>
-          <h1 className="mt-3 text-4xl font-serif text-ink tracking-tight">
-            Sign In to the Platform
+          <h1 className="mt-2 text-4xl font-serif text-ink tracking-tight">
+            Sign In to Hookd
           </h1>
           <p className="mt-1 text-xs text-muted font-sans">
             Access your audio library, saved likes, and followed feeds.
@@ -104,7 +118,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label htmlFor="login-email" className="block label text-ink mb-1.5">
               Account Email
@@ -116,7 +130,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-signal focus:bg-card focus:outline-none transition-colors"
+              className="w-full rounded-md border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-signal focus:bg-card focus:shadow-[3px_3px_0px_0px_#2d3cff] focus:outline-none transition-all"
               placeholder="admin@example.com"
             />
           </div>
@@ -126,22 +140,29 @@ export default function LoginPage() {
               <label htmlFor="login-password" className="label text-ink">
                 Password
               </label>
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="text-[11px] font-mono text-muted hover:text-signal transition-colors"
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
             </div>
             <input
               id="login-password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink focus:border-signal focus:bg-card focus:outline-none transition-colors"
+              className="w-full rounded-md border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink focus:border-signal focus:bg-card focus:shadow-[3px_3px_0px_0px_#2d3cff] focus:outline-none transition-all"
             />
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full cursor-pointer rounded bg-ink py-3 text-xs font-bold uppercase tracking-wider text-paper shadow-[4px_4px_0px_0px_#2d3cff] hover:bg-signal hover:shadow-[4px_4px_0px_0px_#111111] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none transition-all active:translate-x-0.5 active:translate-y-0.5"
+            className="w-full cursor-pointer rounded-md bg-ink py-3 text-xs font-bold uppercase tracking-wider text-paper shadow-[4px_4px_0px_0px_#2d3cff] hover:bg-signal hover:shadow-[5px_5px_0px_0px_#111111] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_0px_#111111] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0 transition-all"
           >
             {isSubmitting ? 'Authenticating...' : 'Sign In to Hookd →'}
           </button>
