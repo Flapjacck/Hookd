@@ -9,6 +9,7 @@ export interface AuthContextType {
   signup: (email: string, password: string, displayName: string) => Promise<void>
   logout: () => Promise<void>
   refresh: () => Promise<boolean>
+  updateProfile: (fields: { displayName?: string; bio?: string }) => Promise<User>
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null)

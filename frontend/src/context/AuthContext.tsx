@@ -73,6 +73,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [handleAuthClear])
 
+  const updateProfile = useCallback(
+    async (fields: { displayName?: string; bio?: string }): Promise<User> => {
+      const updatedUser = await apiFetch<User>('/api/me', {
+        method: 'PATCH',
+        body: JSON.stringify(fields),
+      })
+      setUser(updatedUser)
+      return updatedUser
+    },
+    []
+  )
+
   useEffect(() => {
     setOnUnauthorized(() => {
       handleAuthClear()
@@ -114,6 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signup,
         logout,
         refresh,
+        updateProfile,
       }}
     >
       {children}

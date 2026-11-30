@@ -1,4 +1,7 @@
 import { useAuth } from '../context/useAuth'
+import Logo from '../components/Logo'
+import ProfileEditForm from '../components/ProfileEditForm'
+import ChangePasswordForm from '../components/ChangePasswordForm'
 
 export default function MePage() {
   const { user } = useAuth()
@@ -8,42 +11,68 @@ export default function MePage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
-      <div className="mb-8 border-b border-rule pb-4">
-        <span className="label text-muted">Protected Route</span>
-        <h1 className="mt-1 text-4xl font-serif text-ink">Account &amp; Profile</h1>
-        <p className="mt-2 text-sm text-muted">
-          Your private profile details. Editing displayName, bio, and password will be delivered in Issue #20.
-        </p>
-      </div>
+    <div className="min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12">
+      <div className="mx-auto max-w-5xl space-y-8">
+        {/* Top Masthead & Account Overview */}
+        <div className="rounded-xl border-2 border-ink bg-card p-8 shadow-[8px_8px_0px_0px_rgba(17,17,17,1)]">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-ink pb-6">
+            <div className="flex items-start gap-4">
+              <div className="rounded-lg border-2 border-ink bg-paper p-3 shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]">
+                <Logo className="h-10 w-10 text-signal" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="label hook-mark text-[10px]">
+                    PRIVATE PASSPORT
+                  </span>
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-signal opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-signal" />
+                  </span>
+                </div>
+                <h1 className="text-4xl font-serif text-ink tracking-tight">
+                  {user.displayName}
+                </h1>
+                <p className="text-xs text-muted font-sans mt-0.5">
+                  Registered Identity: <span className="font-mono text-ink font-semibold">{user.email}</span>
+                </p>
+              </div>
+            </div>
 
-      <div className="rounded border border-rule bg-card p-6 shadow-sm">
-        <div className="flex items-start justify-between border-b border-rule pb-6">
-          <div>
-            <h2 className="text-2xl font-serif text-ink">{user.displayName}</h2>
-            <p className="text-sm text-muted">{user.email}</p>
+            <div className="flex items-center gap-3">
+              <span className="rounded border-2 border-ink bg-paper px-3 py-1 font-mono text-xs uppercase tracking-wider text-ink font-bold shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]">
+                Role: {user.role}
+              </span>
+            </div>
           </div>
-          <span className="hook-mark font-mono text-xs uppercase tracking-wider">
-            {user.role}
-          </span>
+
+          <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 text-xs">
+            <div className="rounded border border-rule bg-paper/60 p-3">
+              <dt className="label text-muted mb-1">Account UUID</dt>
+              <dd className="font-mono text-ink text-[11px] break-all">{user.id}</dd>
+            </div>
+            <div className="rounded border border-rule bg-paper/60 p-3">
+              <dt className="label text-muted mb-1">Email Privacy</dt>
+              <dd className="text-ink font-medium">Never visible on public profiles or tracks</dd>
+            </div>
+            <div className="rounded border border-rule bg-paper/60 p-3">
+              <dt className="label text-muted mb-1">Member Since</dt>
+              <dd className="text-ink font-medium">
+                {new Date(user.createdAt).toLocaleDateString(undefined, {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm">
-          <div>
-            <dt className="label text-muted">User ID</dt>
-            <dd className="mt-1 font-mono text-xs text-ink break-all">{user.id}</dd>
-          </div>
-          <div>
-            <dt className="label text-muted">Member Since</dt>
-            <dd className="mt-1 text-ink">{new Date(user.createdAt).toLocaleDateString()}</dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dt className="label text-muted">Bio</dt>
-            <dd className="mt-1 text-ink italic">
-              {user.bio || 'No bio provided yet.'}
-            </dd>
-          </div>
-        </dl>
+        {/* Action Forms Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <ProfileEditForm />
+          <ChangePasswordForm />
+        </div>
       </div>
     </div>
   )
