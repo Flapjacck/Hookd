@@ -152,7 +152,10 @@ curl -X PUT -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/t
 curl -X DELETE -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/tracks/<track-id>/like
 curl -H "Authorization: Bearer <accessToken>" http://localhost:8080/api/tracks/<track-id>/like
 curl -H "Authorization: Bearer <accessToken>" 'http://localhost:8080/api/me/likes?limit=20&before=<track-id>'
+curl -H "Authorization: Bearer <accessToken>" 'http://localhost:8080/api/me/feed?limit=20&before=<track-id>'
 ```
+
+The feed shows the newest tracks from accounts you follow.
 
 Like and unlike return **200** with `{ "liked": <boolean>, "likeCount": <n> }`; status returns **200** with `{ "liked": <boolean> }`. The liked tracks list returns the usual `{ "tracks": [...], "nextBefore": ... }` page, newest likes first, and includes `likeCount` on each track. All four routes require login (**401**); invalid ids or paging return **400**, and a missing track on the per-track routes returns **404**.
 
