@@ -17,6 +17,7 @@ export default function LoginPage() {
 
   const from =
     (location.state as { from?: { pathname: string } })?.from?.pathname || '/'
+  const notice = (location.state as { notice?: string })?.notice
 
   if (user) {
     return (
@@ -105,6 +106,18 @@ export default function LoginPage() {
             Access your audio library, saved likes, and followed feeds.
           </p>
         </div>
+
+        {notice && !error && (
+          <div
+            role="status"
+            className="my-5 rounded border-l-4 border-signal bg-signal/10 p-3.5 text-xs text-ink font-medium"
+          >
+            <strong className="text-signal uppercase tracking-wider block mb-0.5">
+              Notice
+            </strong>
+            {notice}
+          </div>
+        )}
 
         {error && (
           <div
