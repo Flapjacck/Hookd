@@ -1,3 +1,4 @@
+import type { FastifyReply } from 'fastify'
 import type { Queryable } from './db.js'
 
 export type TrackRow = {
@@ -94,7 +95,7 @@ export type TrackPage = { rows: TrackRow[]; nextBefore: string | null }
 async function listTracks(
   db: Queryable,
   options: TrackPageOptions,
-  ownerId?: string
+  filter: { ownerId?: string; followerId?: string } = {}
 ): Promise<TrackPage> {
   if (options.before) {
     const { rows } = await db.query('SELECT id FROM tracks WHERE id = $1', [
@@ -105,9 +106,14 @@ async function listTracks(
 
   const params: unknown[] = []
   const conditions: string[] = []
-  if (ownerId) {
-    params.push(ownerId)
+  if (filter.ownerId) {
+    params.push(filter.ownerId)
     conditions.push(`t.owner_id = $${params.length}`)
+  }
+  if (filter.followerId) {
+    params.push(filter.followerId)
+    // The follows primary key supports this lookup without another index.
+    conditions.push(`t.owner_id IN (SELECT followee_id FROM follows WHERE follower_id = $${params.length})`)
   }
   if (options.before) {
     params.push(options.before)
@@ -148,7 +154,30 @@ export function listTracksByOwner(
   ownerId: string,
   options: TrackPageOptions
 ): Promise<TrackPage> {
-  return listTracks(db, options, ownerId)
+  return listTracks(db, options, { ownerId })
+}
+
+export function listFollowingFeed(
+  db: Queryable,
+  followerId: string,
+  options: TrackPageOptions
+): Promise<TrackPage> {
+  return listTracks(db, options, { followerId })
+}
+
+export async function sendTrackPage(
+  reply: FastifyReply,
+  loadPage: () => Promise<TrackPage>
+): Promise<FastifyReply> {
+  try {
+    const page = await loadPage()
+    return reply.send({ tracks: page.rows.map(toTrackJson), nextBefore: page.nextBefore })
+  } catch (err) {
+    if (err instanceof UnknownCursorError) {
+      return reply.code(400).send({ error: 'Bad Request' })
+    }
+    throw err
+  }
 }
 
 type NewTrack = {
