@@ -2,10 +2,9 @@ import type { FastifyPluginAsync } from 'fastify'
 import { errorSchema } from '../../lib/schemas.js'
 import {
   listRecentTracks,
-  toTrackJson,
   trackPageQuerySchema,
   trackPageSchema,
-  UnknownCursorError,
+  sendTrackPage,
 } from '../../lib/tracks.js'
 
 type TrackPageQuery = { limit?: number; before?: string }
@@ -20,21 +19,7 @@ const listTracks: FastifyPluginAsync = async (fastify) => {
       },
     },
     async (request, reply) => {
-      try {
-        const page = await listRecentTracks(fastify.db, {
-          limit: request.query.limit ?? 20,
-          before: request.query.before,
-        })
-        return reply.send({
-          tracks: page.rows.map(toTrackJson),
-          nextBefore: page.nextBefore,
-        })
-      } catch (err) {
-        if (err instanceof UnknownCursorError) {
-          return reply.code(400).send({ error: 'Bad Request' })
-        }
-        throw err
-      }
+      return sendTrackPage(reply, () => listRecentTracks(fastify.db, { limit: request.query.limit ?? 20, before: request.query.before }))
     }
   )
 }
