@@ -19,21 +19,21 @@ export default function LoginPage() {
 
   if (user) {
     return (
-      <div className="mx-auto max-w-md px-6 py-16 text-center">
-        <span className="label text-signal">Active Session</span>
-        <h1 className="mt-2 text-3xl font-serif text-ink">
+      <div className="mx-auto max-w-md px-6 py-20 text-center">
+        <span className="label hook-mark">Active Session</span>
+        <h1 className="mt-4 text-4xl font-serif text-ink">
           You are already signed in
         </h1>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-muted font-sans">
           Signed in as <strong>{user.displayName}</strong> ({user.email}).
         </p>
-        <div className="mt-6 flex justify-center gap-4">
+        <div className="mt-8">
           <button
             type="button"
             onClick={() => navigate(from, { replace: true })}
-            className="cursor-pointer rounded bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-paper hover:bg-signal transition-colors"
+            className="cursor-pointer rounded bg-ink px-6 py-3 text-xs font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_#2d3cff] hover:bg-signal transition-all"
           >
-            Continue to {from === '/' ? 'Home' : from}
+            Continue to {from === '/' ? 'Home Feed' : from} &rarr;
           </button>
         </div>
       </div>
@@ -71,33 +71,43 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-6 py-12">
-      <div className="rounded border border-rule bg-card p-8 shadow-sm">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <Logo className="h-10 w-10 text-ink mb-2" />
-          <span className="label text-muted">Account Access</span>
-          <h1 className="mt-1 text-3xl font-serif text-ink">Log in to Hookd</h1>
-          <p className="mt-1 text-sm text-muted">
-            Enter your email and password to access your hooks.
+    <div className="mx-auto max-w-lg px-6 py-12">
+      <div className="rounded-lg border-2 border-ink bg-card p-8 shadow-[6px_6px_0px_0px_rgba(17,17,17,1)]">
+        {/* Editorial Masthead Header */}
+        <div className="border-b-2 border-ink pb-5 text-center">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Logo className="h-8 w-8 text-signal" />
+            <span className="font-serif text-2xl font-black tracking-tight text-ink">
+              HOOKD
+            </span>
+          </div>
+          <span className="label hook-mark inline-block text-[11px]">
+            AUTHENTICATION DESK
+          </span>
+          <h1 className="mt-3 text-4xl font-serif text-ink tracking-tight">
+            Sign In to the Platform
+          </h1>
+          <p className="mt-1 text-xs text-muted font-sans">
+            Access your audio library, saved likes, and followed feeds.
           </p>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="mb-6 rounded border border-alert/30 bg-alert/10 px-4 py-3 text-xs text-alert font-medium"
+            className="my-5 rounded border-l-4 border-alert bg-alert/10 p-3.5 text-xs text-ink font-medium"
           >
+            <strong className="text-alert uppercase tracking-wider block mb-0.5">
+              Access Denied
+            </strong>
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
-            <label
-              htmlFor="login-email"
-              className="block label text-muted mb-1"
-            >
-              Email Address
+            <label htmlFor="login-email" className="block label text-ink mb-1.5">
+              Account Email
             </label>
             <input
               id="login-email"
@@ -106,17 +116,14 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded border border-rule bg-card px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink transition-colors"
-              placeholder="you@example.com"
+              className="w-full rounded border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-signal focus:bg-card focus:outline-none transition-colors"
+              placeholder="admin@example.com"
             />
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label
-                htmlFor="login-password"
-                className="label text-muted"
-              >
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="login-password" className="label text-ink">
                 Password
               </label>
             </div>
@@ -127,26 +134,26 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded border border-rule bg-card px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink transition-colors"
+              className="w-full rounded border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink focus:border-signal focus:bg-card focus:outline-none transition-colors"
             />
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full cursor-pointer rounded bg-ink px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-paper hover:bg-signal disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full cursor-pointer rounded bg-ink py-3 text-xs font-bold uppercase tracking-wider text-paper shadow-[4px_4px_0px_0px_#2d3cff] hover:bg-signal hover:shadow-[4px_4px_0px_0px_#111111] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none transition-all active:translate-x-0.5 active:translate-y-0.5"
           >
-            {isSubmitting ? 'Signing in...' : 'Sign In'}
+            {isSubmitting ? 'Authenticating...' : 'Sign In to Hookd →'}
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-rule pt-4 text-xs text-muted">
-          <span>New to Hookd?</span>
+        <div className="mt-8 flex items-center justify-between border-t-2 border-rule pt-4 text-xs text-muted">
+          <span>Don&apos;t have a creator account?</span>
           <Link
             to="/signup"
-            className="font-semibold text-signal hover:underline"
+            className="font-bold text-signal hover:text-ink hover:underline transition-colors"
           >
-            Create an account &rarr;
+            Register now &rarr;
           </Link>
         </div>
       </div>
