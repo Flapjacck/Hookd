@@ -1,11 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify'
 import { errorSchema } from '../../lib/schemas.js'
-import {
-  listTracksByOwner,
-  trackPageQuerySchema,
-  trackPageSchema,
-  sendTrackPage,
-} from '../../lib/tracks.js'
+import { trackPageQuerySchema, trackPageSchema } from '../../lib/tracks.js'
+import { listTracksByOwner, sendTrackPage } from '../../lib/track-pages.js'
 import { findPublicUserById } from '../../lib/users.js'
 
 type TrackPageQuery = { limit?: number; before?: string }

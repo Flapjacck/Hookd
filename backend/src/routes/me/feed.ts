@@ -1,11 +1,10 @@
 import type { FastifyPluginAsync } from 'fastify'
 import { errorSchema } from '../../lib/schemas.js'
 import {
-  listFollowingFeed,
-  sendTrackPage,
   trackPageQuerySchema,
   trackPageSchema,
 } from '../../lib/tracks.js'
+import { listFollowingFeed, sendTrackPage } from '../../lib/track-pages.js'
 
 type Query = { limit?: number; before?: string }
 

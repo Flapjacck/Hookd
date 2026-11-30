@@ -1,7 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify'
 import { errorSchema } from '../../lib/schemas.js'
 import { listLikedTracks } from '../../lib/likes.js'
-import { sendTrackPage, trackPageQuerySchema, trackPageSchema } from '../../lib/tracks.js'
+import { trackPageQuerySchema, trackPageSchema } from '../../lib/tracks.js'
+import { sendTrackPage } from '../../lib/track-pages.js'
 
 type Query = { limit?: number; before?: string }
 const likedTracks: FastifyPluginAsync = async (fastify) => {

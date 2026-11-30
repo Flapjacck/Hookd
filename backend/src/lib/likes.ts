@@ -1,10 +1,6 @@
 import type { Queryable } from './db.js'
-import {
-  TRACK_SELECT,
-  UnknownCursorError,
-  type TrackPageOptions,
-  type TrackRow,
-} from './tracks.js'
+import { TRACK_SELECT, type TrackRow } from './tracks.js'
+import { UnknownCursorError, type TrackPageOptions } from './track-pages.js'
 
 export const likeStatusSchema = {
   type: 'object', additionalProperties: false,
