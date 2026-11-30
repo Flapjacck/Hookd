@@ -28,6 +28,7 @@ export {
   trackSchema,
   trackPageSchema,
   trackPageQuerySchema,
+  trackSearchQuerySchema,
   trackIdParamsSchema,
   TITLE_MAX,
   DESCRIPTION_MAX,

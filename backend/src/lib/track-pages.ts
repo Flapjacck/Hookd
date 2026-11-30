@@ -11,7 +11,7 @@ export type TrackPage = { rows: TrackRow[]; nextBefore: string | null }
 async function listTracks(
   db: Queryable,
   options: TrackPageOptions,
-  filter: { ownerId?: string; followerId?: string } = {}
+  filter: { ownerId?: string; followerId?: string; search?: string } = {}
 ): Promise<TrackPage> {
   if (options.before) {
     const { rows } = await db.query('SELECT id FROM tracks WHERE id = $1', [
@@ -30,6 +30,10 @@ async function listTracks(
     params.push(filter.followerId)
     // The follows primary key supports this lookup without another index.
     conditions.push(`t.owner_id IN (SELECT followee_id FROM follows WHERE follower_id = $${params.length})`)
+  }
+  if (filter.search) {
+    params.push(`%${escapeLike(filter.search)}%`)
+    conditions.push(`(t.title ILIKE $${params.length} ESCAPE '\\' OR u.display_name ILIKE $${params.length} ESCAPE '\\')`)
   }
   if (options.before) {
     params.push(options.before)
@@ -58,6 +62,11 @@ async function listTracks(
   }
 }
 
+// Escape wildcards so user input like "100%" matches literally.
+export function escapeLike(text: string): string {
+  return text.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_')
+}
+
 export function listRecentTracks(
   db: Queryable,
   options: TrackPageOptions
@@ -79,6 +88,14 @@ export function listFollowingFeed(
   options: TrackPageOptions
 ): Promise<TrackPage> {
   return listTracks(db, options, { followerId })
+}
+
+export function searchTracks(
+  db: Queryable,
+  query: string,
+  options: TrackPageOptions
+): Promise<TrackPage> {
+  return listTracks(db, options, { search: query })
 }
 
 // One reply path keeps every paged list's shape and cursor errors the same.
