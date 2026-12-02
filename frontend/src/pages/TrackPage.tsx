@@ -10,6 +10,7 @@ import {
 } from '../api/tracks'
 import { useAuth } from '../context/useAuth'
 import LikeButton from '../components/LikeButton'
+import SoundWave from '../components/SoundWave'
 import TrackOwnerActions from '../components/TrackOwnerActions'
 
 export default function TrackPage() {
@@ -19,6 +20,7 @@ export default function TrackPage() {
   const [isLoading, setIsLoading] = useState(Boolean(id))
   const [notFound, setNotFound] = useState(!id)
   const [error, setError] = useState('')
+  const [isPlaying, setIsPlaying] = useState(false)
   const hasRecordedPlay = useRef(false)
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export default function TrackPage() {
   }, [id])
 
   function handleFirstPlay() {
+    setIsPlaying(true)
     if (!track || hasRecordedPlay.current) return
     hasRecordedPlay.current = true
     recordPlay(track.id)
@@ -151,12 +154,20 @@ export default function TrackPage() {
           </div>
         </div>
 
-        <div className="mt-6 rounded-lg border-2 border-ink bg-paper p-4">
+        <div className="mt-6 rounded-lg border-2 border-ink bg-paper p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="label text-muted text-[10px]">
+              {isPlaying ? 'NOW PLAYING' : 'READY TO STREAM'}
+            </span>
+            <SoundWave playing={isPlaying} bars={24} />
+          </div>
           <audio
             controls
             preload="metadata"
             src={getTrackStreamUrl(track.id)}
             onPlay={handleFirstPlay}
+            onPause={() => setIsPlaying(false)}
+            onEnded={() => setIsPlaying(false)}
             className="w-full"
           />
         </div>
