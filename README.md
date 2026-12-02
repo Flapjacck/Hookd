@@ -1,16 +1,18 @@
-# CP400V prototype
+# Hookd
 
-Audio streaming platform (see the course repo plan and Notion). Everything runs in Docker Compose.
+Audio streaming app for CP400V Cloud Computing. Everything runs in Docker Compose.
 
 ## Prerequisites
 
 - Docker Engine and Docker Compose
+- Node.js 22 (for the scripts in `scripts/`)
+- pnpm 10 (only for `scripts/verify.cjs`; install with `npm i -g pnpm`)
 
 ## Setup
 
 ```sh
 cp .env.example .env
-docker compose up --build
+docker compose up --build -d
 ```
 
 App: [http://localhost:8080](http://localhost:8080)
@@ -208,6 +210,7 @@ The route is public and returns **200** with `{ "playCount": <n> }`. An invalid 
 | backend  | Fastify API running as two copies (EKS stand-in) |
 | db       | Postgres 16, init SQL in `db/init/`, `pgdata` volume (Supabase stand-in) |
 | minio    | S3-compatible audio storage (`audio` bucket); no host port |
+| minio-init | One-shot AWS CLI job that creates the audio bucket, then exits |
 
 Only port **8080** is published to the host. Backend, Postgres, and MinIO sit on an internal `data` network.
 
@@ -260,6 +263,18 @@ scripts/restore.sh backups/<timestamp>
 ```
 
 These scripts need bash. On Windows, use Git Bash or WSL.
+
+## Secrets
+
+Secrets live only in `.env`, which git ignores. `.env.example` has placeholders only.
+
+For anything beyond local testing, change every `changeme` value and set `JWT_SECRET` with `openssl rand -base64 48`.
+
+Scan the full history with Gitleaks:
+
+```sh
+docker run --rm -v "$PWD":/repo:ro zricethezav/gitleaks:v8.18.4 detect --source /repo --no-banner -v
+```
 
 ## Demo data
 
@@ -341,6 +356,15 @@ Run these commands for the demo video:
 ## Verification & Code Quality
 
 Run the full verification suite locally before committing or opening pull requests:
+
+Install dependencies first:
+
+```sh
+cd backend && pnpm install
+cd ../frontend && pnpm install
+```
+
+Then run the checks:
 
 ```sh
 # Cross-platform verification (file lengths <= 250 lines, builds, lints, tests)
