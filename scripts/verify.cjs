@@ -3,6 +3,7 @@ const { execSync } = require('node:child_process')
 const path = require('node:path')
 
 const ROOT = path.resolve(__dirname, '..')
+const live = process.argv.includes('--live')
 
 function runStep(name, command, cwd = ROOT) {
   process.stdout.write(`\n▶ [VERIFY] ${name}... `)
@@ -67,6 +68,12 @@ try {
   }
 } catch {
   console.log('ℹ️ Docker not detected in local environment; skipping compose config check.')
+}
+
+if (live) {
+  if (!runStep('Live Stack Checks', 'node scripts/smoke.cjs', ROOT)) allPassed = false
+} else {
+  console.log('ℹ️ Live stack checks skipped (run with --live against a running stack).')
 }
 
 console.log('\n==============================================')
