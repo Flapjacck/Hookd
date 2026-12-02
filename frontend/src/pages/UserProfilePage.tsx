@@ -4,6 +4,7 @@ import { apiFetch, ApiError } from '../api/client'
 import { useAuth } from '../context/useAuth'
 import Logo from '../components/Logo'
 import FollowButton from '../components/FollowButton'
+import UserUploads from '../components/UserUploads'
 
 interface PublicUser {
   id: string
@@ -169,6 +170,8 @@ export default function UserProfilePage() {
             </div>
           </dl>
         </div>
+
+        <UserUploads userId={profile.id} isOwnProfile={isOwnProfile} />
       </div>
     </div>
   )

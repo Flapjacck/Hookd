@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import MePage from './pages/MePage'
 import UploadPage from './pages/UploadPage'
+import TrackPage from './pages/TrackPage'
 import UserProfilePage from './pages/UserProfilePage'
 import ThemePalette from './pages/ThemePalette'
 import NotFoundPage from './pages/NotFoundPage'
@@ -38,6 +39,7 @@ export default function App() {
                   </RequireAuth>
                 }
               />
+              <Route path="/tracks/:id" element={<TrackPage />} />
               <Route path="/users/:id" element={<UserProfilePage />} />
               <Route path="/theme" element={<ThemePalette />} />
               <Route path="*" element={<NotFoundPage />} />
