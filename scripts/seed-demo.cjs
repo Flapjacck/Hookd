@@ -15,7 +15,7 @@ async function main() {
 
   const accounts = new Map()
   for (const user of users) {
-    const account = await signupOrLogin(user)
+    const account = await signupOrLogin(user, PASSWORD)
     accounts.set(user.key, { ...user, ...account })
     const path = '/api/me'
     const result = await request('PATCH', path, { token: account.token, json: { bio: user.bio } })

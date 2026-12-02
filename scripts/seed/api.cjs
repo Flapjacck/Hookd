@@ -1,4 +1,4 @@
-const BASE_URL = process.env.SEED_BASE_URL || 'http://localhost:8080'
+const BASE_URL = process.env.SMOKE_BASE_URL || process.env.SEED_BASE_URL || 'http://localhost:8080'
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -31,10 +31,10 @@ function expectStatus(result, method, path, expected) {
   return result.body
 }
 
-async function signupOrLogin(user) {
+async function signupOrLogin(user, password) {
   const signupPath = '/api/auth/signup'
   const signup = await request('POST', signupPath, {
-    json: { email: user.email, password: 'hookd-demo-2026', displayName: user.displayName },
+    json: { email: user.email, password, displayName: user.displayName },
   })
   if (signup.status === 201) {
     return { token: signup.body.accessToken, id: signup.body.user.id }
@@ -42,7 +42,7 @@ async function signupOrLogin(user) {
   expectStatus(signup, 'POST', signupPath, [409])
   const loginPath = '/api/auth/login'
   const login = await request('POST', loginPath, {
-    json: { email: user.email, password: 'hookd-demo-2026' },
+    json: { email: user.email, password },
   })
   const body = expectStatus(login, 'POST', loginPath, [200])
   return { token: body.accessToken, id: body.user.id }
@@ -73,4 +73,4 @@ async function listUserTracks(userId) {
   return allTracks
 }
 
-module.exports = { request, expectStatus, signupOrLogin, uploadTrack, listUserTracks }
+module.exports = { BASE_URL, request, expectStatus, signupOrLogin, uploadTrack, listUserTracks }
