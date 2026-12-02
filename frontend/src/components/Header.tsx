@@ -55,10 +55,10 @@ export default function Header() {
             Likes
           </Link>
           <Link
-            to="/theme"
-            className="text-sm font-medium text-muted hover:text-ink transition-colors"
+            to="/search"
+            className="text-sm font-medium text-ink hover:text-signal transition-colors"
           >
-            Palette
+            Search
           </Link>
 
           <div className="h-4 w-px bg-rule" aria-hidden="true" />
