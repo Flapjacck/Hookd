@@ -29,6 +29,12 @@ export default function Header() {
             Home
           </Link>
           <Link
+            to="/upload"
+            className="text-sm font-medium text-ink hover:text-signal transition-colors"
+          >
+            Upload
+          </Link>
+          <Link
             to="/theme"
             className="text-sm font-medium text-muted hover:text-ink transition-colors"
           >
