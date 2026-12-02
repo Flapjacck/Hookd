@@ -33,9 +33,14 @@ export default function TrackCard({ track }: TrackCardProps) {
           </p>
         </div>
 
-        <span className="shrink-0 rounded border border-ink bg-paper px-2 py-0.5 font-mono text-[11px] font-bold text-ink">
-          {track.playCount} {track.playCount === 1 ? 'play' : 'plays'}
-        </span>
+        <div className="shrink-0 flex items-center gap-2">
+          <span className="rounded border border-ink bg-paper px-2 py-0.5 font-mono text-[11px] font-bold text-ink">
+            &hearts; {track.likeCount}
+          </span>
+          <span className="rounded border border-ink bg-paper px-2 py-0.5 font-mono text-[11px] font-bold text-ink">
+            {track.playCount} {track.playCount === 1 ? 'play' : 'plays'}
+          </span>
+        </div>
       </div>
 
       <div className="mt-4 flex items-center justify-between border-t border-rule pt-3 text-[11px] text-muted font-mono">

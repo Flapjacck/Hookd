@@ -9,6 +9,7 @@ import {
   type Track,
 } from '../api/tracks'
 import { useAuth } from '../context/useAuth'
+import LikeButton from '../components/LikeButton'
 import TrackOwnerActions from '../components/TrackOwnerActions'
 
 export default function TrackPage() {
@@ -128,6 +129,15 @@ export default function TrackPage() {
           </div>
 
           <div className="flex items-center gap-3 self-start">
+            <LikeButton
+              trackId={track.id}
+              likeCount={track.likeCount}
+              onLikeCountChange={(count) =>
+                setTrack((prev) =>
+                  prev ? { ...prev, likeCount: count } : prev
+                )
+              }
+            />
             <span className="rounded border-2 border-ink bg-paper px-3 py-1 font-mono text-xs font-bold text-ink">
               {track.playCount} {track.playCount === 1 ? 'play' : 'plays'}
             </span>

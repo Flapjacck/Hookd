@@ -1,9 +1,19 @@
-import { Link } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../context/useAuth'
 import Logo from './Logo'
 
 export default function Header() {
   const { user } = useAuth()
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+
+  function handleSearch(e: FormEvent) {
+    e.preventDefault()
+    const trimmed = query.trim()
+    if (trimmed.length < 2) return
+    navigate(`/search?q=${encodeURIComponent(trimmed)}`)
+  }
 
   return (
     <header className="border-b-2 border-ink bg-paper">
@@ -15,7 +25,17 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-6">
+        <nav className="flex items-center gap-5">
+          <form onSubmit={handleSearch} className="hidden sm:flex items-center">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search tracks..."
+              aria-label="Search tracks"
+              className="w-40 md:w-52 rounded border-2 border-ink bg-card px-2.5 py-1 text-xs font-mono text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-signal"
+            />
+          </form>
           <Link
             to="/"
             className="text-sm font-medium text-ink hover:text-signal transition-colors"
@@ -27,6 +47,12 @@ export default function Header() {
             className="text-sm font-medium text-ink hover:text-signal transition-colors"
           >
             Upload
+          </Link>
+          <Link
+            to="/likes"
+            className="text-sm font-medium text-ink hover:text-signal transition-colors"
+          >
+            Likes
           </Link>
           <Link
             to="/theme"
