@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import MePage from './pages/MePage'
+import UploadPage from './pages/UploadPage'
 import UserProfilePage from './pages/UserProfilePage'
 import ThemePalette from './pages/ThemePalette'
 import NotFoundPage from './pages/NotFoundPage'
@@ -26,6 +27,14 @@ export default function App() {
                 element={
                   <RequireAuth>
                     <MePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/upload"
+                element={
+                  <RequireAuth>
+                    <UploadPage />
                   </RequireAuth>
                 }
               />
