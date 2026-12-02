@@ -241,6 +241,26 @@ docker compose up -d
 
 Rate limits count separately in each copy.
 
+## Backup and restore
+
+Local backups support 3-2-1; in the cloud, Supabase backups and S3 versioning cover this.
+
+```sh
+scripts/backup.sh
+scripts/backup.sh /some/other/folder
+scripts/restore.sh backups/<timestamp>
+```
+
+To test restoring after wiping the stack:
+
+```sh
+docker compose down -v
+docker compose up -d
+scripts/restore.sh backups/<timestamp>
+```
+
+These scripts need bash. On Windows, use Git Bash or WSL.
+
 ## Database
 
 Open a shell in Postgres:

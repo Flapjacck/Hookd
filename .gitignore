@@ -32,6 +32,8 @@ Thumbs.db
 .DS_Store
 
 # Project specific
+# Keep local backup copies out of version control
+backups/
 # Database volume
 db/data/
 # Report PDFs
