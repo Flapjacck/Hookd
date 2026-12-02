@@ -11,6 +11,9 @@ services:
 
   backend:
     build: ./backend
+    # Two copies stand in for EKS pods behind the load balancer.
+    deploy:
+      replicas: 2
     env_file: .env
     environment:
       PORT: "3000"

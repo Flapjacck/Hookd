@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert'
 import Fastify from 'fastify'
+import { hostname } from 'node:os'
 import type { Storage } from '../../src/lib/storage.js'
 import health from '../../src/routes/health.js'
 
@@ -37,6 +38,7 @@ test('GET /api/health returns ok when db and storage are up', async () => {
     status: 'ok',
     db: 'ok',
     storage: 'ok',
+    instance: hostname(),
   })
 })
 
@@ -47,6 +49,7 @@ test('GET /api/health returns 503 when db is down', async () => {
     status: 'degraded',
     db: 'down',
     storage: 'ok',
+    instance: hostname(),
   })
 })
 
@@ -57,5 +60,12 @@ test('GET /api/health returns 503 when storage is down', async () => {
     status: 'degraded',
     db: 'ok',
     storage: 'down',
+    instance: hostname(),
   })
+})
+
+test('GET /api/health includes a non-empty instance name', async () => {
+  const res = await injectHealth(true, true)
+  assert.strictEqual(typeof res.json().instance, 'string')
+  assert.ok(res.json().instance.length > 0)
 })
