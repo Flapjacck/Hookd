@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { listFollowingFeed } from '../api/social'
 import { listTracks, type Track } from '../api/tracks'
 import TrackCard from '../components/TrackCard'
+import { useAuth } from '../context/useAuth'
 
 export default function HomePage() {
+  const { user } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab =
+    user && searchParams.get('tab') === 'following' ? 'following' : 'recent'
+
   const [tracks, setTracks] = useState<Track[]>([])
   const [nextBefore, setNextBefore] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -13,14 +20,20 @@ export default function HomePage() {
   useEffect(() => {
     let cancelled = false
 
-    listTracks({ limit: 20 })
+    const fetchPage =
+      activeTab === 'following'
+        ? listFollowingFeed({ limit: 20 })
+        : listTracks({ limit: 20 })
+
+    fetchPage
       .then((page) => {
         if (cancelled) return
         setTracks(page.tracks)
         setNextBefore(page.nextBefore)
+        setError('')
       })
       .catch(() => {
-        if (!cancelled) setError('Unable to load recent tracks. Please try again.')
+        if (!cancelled) setError('Unable to load tracks. Please try again.')
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false)
@@ -29,7 +42,16 @@ export default function HomePage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [activeTab])
+
+  function handleTabChange(tab: 'recent' | 'following') {
+    setIsLoading(true)
+    if (tab === 'following') {
+      setSearchParams({ tab: 'following' })
+    } else {
+      setSearchParams({})
+    }
+  }
 
   async function handleLoadMore() {
     if (!nextBefore || isLoadingMore) return
@@ -37,7 +59,10 @@ export default function HomePage() {
     setError('')
 
     try {
-      const page = await listTracks({ limit: 20, before: nextBefore })
+      const page =
+        activeTab === 'following'
+          ? await listFollowingFeed({ limit: 20, before: nextBefore })
+          : await listTracks({ limit: 20, before: nextBefore })
       setTracks((prev) => [...prev, ...page.tracks])
       setNextBefore(page.nextBefore)
     } catch {
@@ -50,14 +75,18 @@ export default function HomePage() {
   return (
     <div className="min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-ink pb-6">
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-ink pb-6">
           <div>
-            <span className="label hook-mark text-[10px]">RECENT UPLOADS</span>
+            <span className="label hook-mark text-[10px]">
+              {activeTab === 'following' ? 'FOLLOWING FEED' : 'RECENT UPLOADS'}
+            </span>
             <h1 className="mt-2 text-4xl md:text-5xl font-serif tracking-tight text-ink">
-              Fresh Audio Hooks
+              {activeTab === 'following' ? 'From Creators You Follow' : 'Fresh Audio Hooks'}
             </h1>
             <p className="mt-2 text-sm text-muted font-sans">
-              The newest tracks uploaded by creators on Hookd.
+              {activeTab === 'following'
+                ? 'Latest tracks from accounts you follow.'
+                : 'The newest tracks uploaded by creators on Hookd.'}
             </p>
           </div>
           <Link
@@ -67,6 +96,33 @@ export default function HomePage() {
             + Upload Track
           </Link>
         </div>
+
+        {user && (
+          <div className="mb-8 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => handleTabChange('recent')}
+              className={`cursor-pointer rounded border-2 border-ink px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-colors ${
+                activeTab === 'recent'
+                  ? 'bg-ink text-paper'
+                  : 'bg-paper text-ink hover:bg-card'
+              }`}
+            >
+              Recent
+            </button>
+            <button
+              type="button"
+              onClick={() => handleTabChange('following')}
+              className={`cursor-pointer rounded border-2 border-ink px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-colors ${
+                activeTab === 'following'
+                  ? 'bg-ink text-paper'
+                  : 'bg-paper text-ink hover:bg-card'
+              }`}
+            >
+              Following
+            </button>
+          </div>
+        )}
 
         {error && (
           <div
@@ -89,17 +145,31 @@ export default function HomePage() {
         ) : tracks.length === 0 ? (
           <div className="rounded-xl border-2 border-ink bg-card p-10 text-center shadow-[8px_8px_0px_0px_rgba(17,17,17,1)]">
             <span className="label text-muted">Empty Feed</span>
-            <h2 className="mt-2 text-3xl font-serif text-ink">No tracks yet</h2>
+            <h2 className="mt-2 text-3xl font-serif text-ink">
+              {activeTab === 'following' ? 'Nothing in your feed yet' : 'No tracks yet'}
+            </h2>
             <p className="mt-2 text-sm text-muted">
-              Be the first to upload an audio hook to the feed.
+              {activeTab === 'following'
+                ? 'Follow a creator from the Recent tab to see their uploads here.'
+                : 'Be the first to upload an audio hook to the feed.'}
             </p>
             <div className="mt-6">
-              <Link
-                to="/upload"
-                className="inline-flex items-center rounded border-2 border-ink bg-signal px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]"
-              >
-                Upload a Track
-              </Link>
+              {activeTab === 'following' ? (
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('recent')}
+                  className="cursor-pointer inline-flex items-center rounded border-2 border-ink bg-signal px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]"
+                >
+                  Browse Recent Tracks
+                </button>
+              ) : (
+                <Link
+                  to="/upload"
+                  className="inline-flex items-center rounded border-2 border-ink bg-signal px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]"
+                >
+                  Upload a Track
+                </Link>
+              )}
             </div>
           </div>
         ) : (
