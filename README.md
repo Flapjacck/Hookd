@@ -17,7 +17,7 @@ App: [http://localhost:8080](http://localhost:8080)
 
 ```sh
 curl http://localhost:8080/api/health
-# {"status":"ok","db":"ok","storage":"ok"}
+# {"status":"ok","db":"ok","storage":"ok","instance":"<container id>"}
 ```
 
 ## Sign up
@@ -205,11 +205,41 @@ The route is public and returns **200** with `{ "playCount": <n> }`. An invalid 
 | Service  | Role in the prototype        |
 | -------- | ---------------------------- |
 | frontend | Nginx + React (stand-in for CloudFront, the load balancer and the S3 frontend bucket) |
-| backend  | Fastify API (EKS stand-in)   |
+| backend  | Fastify API running as two copies (EKS stand-in) |
 | db       | Postgres 16, init SQL in `db/init/`, `pgdata` volume (Supabase stand-in) |
 | minio    | S3-compatible audio storage (`audio` bucket); no host port |
 
 Only port **8080** is published to the host. Backend, Postgres, and MinIO sit on an internal `data` network.
+
+## Two backend copies
+
+Two backend copies stand in for several EKS pods behind the load balancer.
+
+Check that both copies are up:
+
+```sh
+docker compose ps backend
+```
+
+See both copies answer. The `instance` value should switch:
+
+```sh
+for i in 1 2 3 4 5 6; do curl -s localhost:8080/api/health; echo; done
+```
+
+Stop one copy:
+
+```sh
+docker stop $(docker compose ps -q backend | head -n 1)
+```
+
+Run the same loop again. Every reply should still be ok. Bring the copy back:
+
+```sh
+docker compose up -d
+```
+
+Rate limits count separately in each copy.
 
 ## Database
 

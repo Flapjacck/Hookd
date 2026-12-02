@@ -1,4 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify'
+import { hostname } from 'node:os'
 
 const CHECK_TIMEOUT_MS = 2000
 
@@ -42,7 +43,8 @@ const health: FastifyPluginAsync = async (fastify) => {
     const status = allOk ? 'ok' : 'degraded'
     const code = allOk ? 200 : 503
 
-    return reply.code(code).send({ status, db, storage })
+    // Identify the answering copy during load-balancing checks.
+    return reply.code(code).send({ status, db, storage, instance: hostname() })
   })
 }
 
