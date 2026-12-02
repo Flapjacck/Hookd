@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { motion } from 'motion/react'
+import { Plus, Radio, Sparkles } from 'lucide-react'
 import { listFollowingFeed } from '../api/social'
 import { listTracks, type Track } from '../api/tracks'
 import TrackCard from '../components/TrackCard'
@@ -45,6 +47,7 @@ export default function HomePage() {
   }, [activeTab])
 
   function handleTabChange(tab: 'recent' | 'following') {
+    if (tab === activeTab) return
     setIsLoading(true)
     if (tab === 'following') {
       setSearchParams({ tab: 'following' })
@@ -73,60 +76,75 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-ink pb-6">
+    <div className="min-h-[calc(100vh-64px)] bg-grid-paper px-4 sm:px-6 py-10">
+      <div className="mx-auto max-w-6xl">
+        {/* Header Bar */}
+        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-rule pb-7">
           <div>
-            <span className="label hook-mark text-[10px]">
-              {activeTab === 'following' ? 'FOLLOWING FEED' : 'RECENT UPLOADS'}
-            </span>
-            <h1 className="mt-2 text-4xl md:text-5xl font-serif tracking-tight text-ink">
-              {activeTab === 'following' ? 'From Creators You Follow' : 'Fresh Audio Hooks'}
-            </h1>
-            <p className="mt-2 text-sm text-muted font-sans">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif tracking-[-0.02em] text-ink">
               {activeTab === 'following'
-                ? 'Latest tracks from accounts you follow.'
-                : 'The newest tracks uploaded by creators on Hookd.'}
+                ? 'From Creators You Follow'
+                : 'Fresh Audio Hooks'}
+            </h1>
+            <p className="mt-2 max-w-xl text-sm text-muted">
+              {activeTab === 'following'
+                ? 'Your studio stream of recent uploads from accounts you follow.'
+                : 'Stream, scrub, and collect short-form audio hooks uploaded across Hookd.'}
             </p>
           </div>
-          <Link
-            to="/upload"
-            className="inline-flex items-center justify-center rounded border-2 border-ink bg-signal px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] transition-transform hover:-translate-y-0.5 active:translate-y-0 self-start"
-          >
-            + Upload Track
-          </Link>
-        </div>
 
-        {user && (
-          <div className="mb-8 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleTabChange('recent')}
-              className={`cursor-pointer rounded border-2 border-ink px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-colors ${
-                activeTab === 'recent'
-                  ? 'bg-ink text-paper'
-                  : 'bg-paper text-ink hover:bg-card'
-              }`}
+          <div className="flex flex-wrap items-center gap-3">
+            {user && (
+              <div className="inline-flex rounded-full border border-rule bg-card p-1">
+                {(['recent', 'following'] as const).map((tab) => {
+                  const selected = activeTab === tab
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => handleTabChange(tab)}
+                      className={`relative cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium capitalize transition-colors ${
+                        selected ? 'text-paper' : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      {selected && (
+                        <motion.span
+                          layoutId="home-feed-tab"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-full bg-hook"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        {tab === 'recent' ? (
+                          <Sparkles className="h-3.5 w-3.5" />
+                        ) : (
+                          <Radio className="h-3.5 w-3.5" />
+                        )}
+                        {tab}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            <Link
+              to="/upload"
+              className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-2 text-xs font-semibold text-ink shadow-[0_8px_24px_-6px_rgba(45,60,255,0.55)] hover:brightness-110 transition"
             >
-              Recent
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTabChange('following')}
-              className={`cursor-pointer rounded border-2 border-ink px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-colors ${
-                activeTab === 'following'
-                  ? 'bg-ink text-paper'
-                  : 'bg-paper text-ink hover:bg-card'
-              }`}
-            >
-              Following
-            </button>
+              <Plus className="h-3.5 w-3.5" />
+              Upload track
+            </Link>
           </div>
-        )}
+        </div>
 
         {error && (
           <div
-            className="mb-6 rounded border-2 border-alert bg-alert/10 px-4 py-3 text-sm font-medium text-alert"
+            className="mb-6 rounded-xl border border-alert/50 bg-alert/10 px-4 py-3 text-sm text-alert"
             role="alert"
           >
             {error}
@@ -134,47 +152,48 @@ export default function HomePage() {
         )}
 
         {isLoading ? (
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-32 rounded-lg border-2 border-ink bg-card p-5 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] animate-pulse"
+                className="h-44 rounded-2xl border border-rule bg-card/70 p-5 animate-pulse"
               />
             ))}
           </div>
         ) : tracks.length === 0 ? (
-          <div className="rounded-xl border-2 border-ink bg-card p-10 text-center shadow-[8px_8px_0px_0px_rgba(17,17,17,1)]">
-            <span className="label text-muted">Empty Feed</span>
-            <h2 className="mt-2 text-3xl font-serif text-ink">
-              {activeTab === 'following' ? 'Nothing in your feed yet' : 'No tracks yet'}
-            </h2>
-            <p className="mt-2 text-sm text-muted">
+          <div className="studio-panel p-12 text-center">
+            <h2 className="text-3xl font-serif text-ink">
               {activeTab === 'following'
-                ? 'Follow a creator from the Recent tab to see their uploads here.'
-                : 'Be the first to upload an audio hook to the feed.'}
+                ? 'Your following feed is quiet'
+                : 'No tracks uploaded yet'}
+            </h2>
+            <p className="mt-2 text-sm text-muted max-w-md mx-auto">
+              {activeTab === 'following'
+                ? 'Follow creators from the Recent stream to build your personal mastering feed.'
+                : 'Be the first creator to publish an audio hook.'}
             </p>
             <div className="mt-6">
               {activeTab === 'following' ? (
                 <button
                   type="button"
                   onClick={() => handleTabChange('recent')}
-                  className="cursor-pointer inline-flex items-center rounded border-2 border-ink bg-signal px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]"
+                  className="cursor-pointer inline-flex items-center rounded-full bg-hook px-5 py-2.5 text-xs font-semibold text-paper hover:brightness-95 transition"
                 >
-                  Browse Recent Tracks
+                  Browse recent tracks
                 </button>
               ) : (
                 <Link
                   to="/upload"
-                  className="inline-flex items-center rounded border-2 border-ink bg-signal px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]"
+                  className="inline-flex items-center rounded-full bg-hook px-5 py-2.5 text-xs font-semibold text-paper hover:brightness-95 transition"
                 >
-                  Upload a Track
+                  Upload your first track
                 </Link>
               )}
             </div>
           </div>
         ) : (
           <>
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               {tracks.map((track) => (
                 <TrackCard key={track.id} track={track} />
               ))}
@@ -186,9 +205,9 @@ export default function HomePage() {
                   type="button"
                   onClick={() => void handleLoadMore()}
                   disabled={isLoadingMore}
-                  className="cursor-pointer rounded border-2 border-ink bg-paper px-6 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-ink shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] transition-transform hover:-translate-y-0.5 hover:bg-signal hover:text-paper disabled:opacity-50"
+                  className="cursor-pointer rounded-full border border-rule bg-card px-6 py-2.5 text-xs font-medium text-ink hover:border-hook/60 hover:text-hook transition-colors disabled:opacity-50"
                 >
-                  {isLoadingMore ? 'Loading...' : 'Load more'}
+                  {isLoadingMore ? 'Loading more...' : 'Load more tracks'}
                 </button>
               </div>
             )}

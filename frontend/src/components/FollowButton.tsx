@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { motion } from 'motion/react'
+import { UserCheck, UserPlus } from 'lucide-react'
 import { apiFetch, ApiError } from '../api/client'
 import { useAuth } from '../context/useAuth'
 
@@ -41,16 +43,15 @@ export default function FollowButton({
     }
   }, [user, userId, isOwnProfile])
 
-  if (isOwnProfile) {
-    return null
-  }
+  if (isOwnProfile) return null
 
   if (!user) {
     return (
       <Link
         to="/login"
-        className="inline-flex items-center justify-center rounded border-2 border-ink bg-signal px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+        className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-2 text-xs font-semibold text-ink shadow-[0_8px_24px_-6px_rgba(45,60,255,0.55)] hover:brightness-110 transition"
       >
+        <UserPlus className="h-3.5 w-3.5" />
         Follow
       </Link>
     )
@@ -70,11 +71,9 @@ export default function FollowButton({
       setFollowing(data.following)
       onFollowerCountChange(data.followerCount)
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message)
-      } else {
-        setError('Failed to update follow status.')
-      }
+      setError(
+        err instanceof ApiError ? err.message : 'Failed to update follow status.'
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -82,18 +81,24 @@ export default function FollowButton({
 
   return (
     <div className="flex flex-col items-end gap-1.5">
-      <button
+      <motion.button
         type="button"
-        onClick={handleToggle}
+        whileTap={{ scale: 0.94 }}
+        onClick={() => void handleToggle()}
         disabled={isLoading || isSubmitting}
-        className={`inline-flex items-center justify-center rounded border-2 border-ink px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed ${
+        className={`cursor-pointer inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold transition disabled:opacity-50 ${
           following
-            ? 'bg-paper text-ink hover:bg-alert/10'
-            : 'bg-signal text-paper'
+            ? 'border border-rule bg-surface text-ink hover:border-alert/60 hover:text-alert'
+            : 'bg-signal text-ink shadow-[0_8px_24px_-6px_rgba(45,60,255,0.55)] hover:brightness-110'
         }`}
       >
+        {following ? (
+          <UserCheck className="h-3.5 w-3.5" />
+        ) : (
+          <UserPlus className="h-3.5 w-3.5" />
+        )}
         {isLoading ? 'Loading...' : following ? 'Following' : 'Follow'}
-      </button>
+      </motion.button>
       {error && (
         <p className="text-[11px] font-medium text-alert" role="alert">
           {error}

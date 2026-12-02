@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { Plus } from 'lucide-react'
 import { listUserTracks, type Track } from '../api/tracks'
 import TrackCard from './TrackCard'
 
@@ -59,22 +60,23 @@ export default function UserUploads({
   }
 
   return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between border-b-2 border-ink pb-3">
-        <h2 className="text-2xl font-serif text-ink">Uploads</h2>
+    <section className="space-y-5">
+      <div className="flex items-center justify-between border-b border-rule pb-3.5">
+        <h2 className="text-3xl font-serif text-ink">Uploads</h2>
         {isOwnProfile && (
           <Link
             to="/upload"
-            className="text-xs font-mono font-bold uppercase tracking-wider text-signal hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 text-xs font-semibold text-ink hover:brightness-110 transition"
           >
-            + Upload Track
+            <Plus className="h-3.5 w-3.5" />
+            Upload track
           </Link>
         )}
       </div>
 
       {error && (
         <div
-          className="rounded border-2 border-alert bg-alert/10 px-4 py-2.5 text-xs font-medium text-alert"
+          className="rounded-xl border border-alert/50 bg-alert/10 px-4 py-2.5 text-xs text-alert"
           role="alert"
         >
           {error}
@@ -82,21 +84,21 @@ export default function UserUploads({
       )}
 
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           {[1, 2].map((n) => (
             <div
               key={n}
-              className="h-28 rounded-lg border-2 border-ink bg-card p-5 animate-pulse"
+              className="h-44 rounded-2xl border border-rule bg-card/70 p-5 animate-pulse"
             />
           ))}
         </div>
       ) : tracks.length === 0 ? (
-        <div className="rounded-xl border-2 border-ink bg-card p-8 text-center shadow-[4px_4px_0px_0px_rgba(17,17,17,1)]">
+        <div className="studio-panel p-10 text-center">
           <p className="text-sm text-muted">No uploads yet.</p>
           {isOwnProfile && (
             <Link
               to="/upload"
-              className="mt-4 inline-flex items-center rounded border-2 border-ink bg-signal px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]"
+              className="mt-4 inline-flex items-center rounded-full bg-hook px-5 py-2 text-xs font-semibold text-paper hover:brightness-95 transition"
             >
               Upload your first track
             </Link>
@@ -104,7 +106,7 @@ export default function UserUploads({
         </div>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {tracks.map((track) => (
               <TrackCard key={track.id} track={track} />
             ))}
@@ -116,9 +118,9 @@ export default function UserUploads({
                 type="button"
                 onClick={() => void handleLoadMore()}
                 disabled={isLoadingMore}
-                className="cursor-pointer rounded border-2 border-ink bg-paper px-5 py-2 text-xs font-mono font-bold uppercase tracking-wider text-ink shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] hover:bg-signal hover:text-paper disabled:opacity-50"
+                className="cursor-pointer rounded-full border border-rule bg-card px-5 py-2 text-xs font-medium text-ink hover:border-hook/60 hover:text-hook transition-colors disabled:opacity-50"
               >
-                {isLoadingMore ? 'Loading...' : 'Load more'}
+                {isLoadingMore ? 'Loading more...' : 'Load more uploads'}
               </button>
             </div>
           )}

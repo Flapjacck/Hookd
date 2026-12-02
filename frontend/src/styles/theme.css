@@ -1,76 +1,121 @@
 /*
-  Hookd "Press" theme.
-  Single source for colours, fonts and shared styles. Every token in @theme
-  becomes a Tailwind utility (bg-paper, text-ink, border-rule, font-serif...),
-  so pages should use those classes instead of raw hex values.
+  Hookd "Dark Studio" Mastering Console Theme.
+  Obsidian studio chrome with electric cobalt (#2d3cff) & hook-yellow (#e4ff3a)
+  accents, Instrument Serif display typography, and Inter Tight UI copy.
 */
 
 @theme {
-  /* Colours */
-  --color-paper: #f3eee4; /* page background */
-  --color-card: #ffffff; /* cards and panels */
-  --color-ink: #111111; /* text and heavy rules */
-  --color-muted: #6e675c; /* secondary text */
-  --color-rule: #d8d0c0; /* hairlines, unplayed waveform */
-  --color-signal: #2d3cff; /* primary actions, played hook */
-  --color-hook: #e4ff3a; /* the hook highlighter */
-  --color-alert: #ff5a1f; /* chart movers and alerts */
+  /* Core Surfaces & Ink */
+  --color-paper: #0b0c10; /* obsidian studio canvas */
+  --color-card: #13151d; /* elevated mastering surface */
+  --color-surface: #1b1e29; /* recessed / hover chrome */
+  --color-ink: #f3eee4; /* crisp warm bone foreground */
+  --color-muted: #9e9a90; /* accessible secondary telemetry */
+  --color-rule: #252938; /* crisp studio hairlines */
 
-  /* Fonts. Overrides Tailwind's defaults so font-serif and font-sans are the brand fonts */
+  /* Brand Accents */
+  --color-signal: #2d3cff; /* electric cobalt primary */
+  --color-hook: #e4ff3a; /* chartreuse hook highlight */
+  --color-alert: #ff5a1f; /* vermilion alert & movers */
+
+  /* Typography */
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
   --font-sans: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
 
-  /* Wide tracking for small caps labels */
-  --tracking-label: 0.16em;
+  /* Wide tracking for small caps telemetry */
+  --tracking-label: 0.14em;
 }
 
 @layer base {
   html {
+    color-scheme: dark;
     @apply bg-paper font-sans text-ink antialiased;
+    caret-color: #e4ff3a;
   }
 
-  /* Headlines default to the serif so every page gets the magazine look */
   h1,
   h2,
   h3 {
     @apply font-serif font-normal;
+    text-wrap: balance;
   }
 
   ::selection {
-    @apply bg-hook text-ink;
+    @apply bg-hook text-paper;
   }
-}
 
-/* Small caps section label, e.g. "HOOK OF THE WEEK" */
-@utility label {
-  @apply text-xs font-bold tracking-label uppercase;
-}
+  :focus-visible {
+    outline: 2px solid #e4ff3a;
+    outline-offset: 2px;
+  }
 
-/* Yellow highlighter used anywhere we point at a hook */
-@utility hook-mark {
-  @apply bg-hook px-1 text-ink;
-}
-
-/* Subtle physical paper grid texture */
-@utility bg-grid-paper {
-  background-image: radial-gradient(#d8d0c0 1.2px, transparent 1.2px);
-  background-size: 24px 24px;
-}
-
-/* Audio waveform animations */
-@keyframes soundwave {
-  0%, 100% {
+  /* Custom Studio Scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
     height: 8px;
   }
-  50% {
-    height: 28px;
+  ::-webkit-scrollbar-track {
+    background: #0b0c10;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #252938;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a4056;
   }
 }
 
-.wave-bar-1 { animation: soundwave 1.2s ease-in-out infinite; }
-.wave-bar-2 { animation: soundwave 0.9s ease-in-out 0.2s infinite; }
-.wave-bar-3 { animation: soundwave 1.4s ease-in-out 0.4s infinite; }
-.wave-bar-4 { animation: soundwave 1.0s ease-in-out 0.1s infinite; }
-.wave-bar-5 { animation: soundwave 1.3s ease-in-out 0.3s infinite; }
-.wave-bar-6 { animation: soundwave 1.1s ease-in-out 0.5s infinite; }
-.wave-bar-7 { animation: soundwave 0.8s ease-in-out 0.25s infinite; }
+/* Telemetry uppercase label */
+@utility label {
+  @apply text-[11px] font-semibold tracking-label uppercase;
+}
+
+/* Hook chartreuse highlighter */
+@utility hook-mark {
+  @apply bg-hook px-1.5 py-0.5 text-paper font-semibold rounded-sm;
+}
+
+/* Subtle Dark Studio dot matrix & ambient depth */
+@utility bg-grid-paper {
+  background-color: #0b0c10;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(45, 60, 255, 0.11), transparent 45%),
+    radial-gradient(circle at 88% 12%, rgba(228, 255, 58, 0.05), transparent 38%),
+    radial-gradient(rgba(243, 238, 228, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+/* Studio card elevation */
+@utility studio-panel {
+  @apply rounded-2xl border border-rule bg-card/90 shadow-[0_18px_48px_-16px_rgba(0,0,0,0.75)];
+}
+
+/* Tabular numbers for counters and timecodes */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soundwave fallback keyframes */
+@keyframes soundwave {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.wave-bar-1 { animation: soundwave 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.wave-bar-2 { animation: soundwave 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.18s infinite; }
+.wave-bar-3 { animation: soundwave 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.35s infinite; }
+.wave-bar-4 { animation: soundwave 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.1s infinite; }
+.wave-bar-5 { animation: soundwave 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.28s infinite; }
+.wave-bar-6 { animation: soundwave 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.44s infinite; }
+.wave-bar-7 { animation: soundwave 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.22s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-bar-1, .wave-bar-2, .wave-bar-3, .wave-bar-4, .wave-bar-5, .wave-bar-6, .wave-bar-7 {
+    animation: none;
+  }
+}

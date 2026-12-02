@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router'
+import { ArrowLeft, Calendar, Settings2 } from 'lucide-react'
 import { apiFetch, ApiError } from '../api/client'
 import { useAuth } from '../context/useAuth'
-import Logo from '../components/Logo'
 import FollowButton from '../components/FollowButton'
 import UserUploads from '../components/UserUploads'
 
@@ -52,11 +52,10 @@ export default function UserProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12">
-        <div className="mx-auto max-w-4xl rounded-xl border-2 border-ink bg-card p-8 shadow-[8px_8px_0px_0px_rgba(17,17,17,1)] animate-pulse">
-          <div className="h-6 w-32 rounded bg-rule/50 mb-4" />
-          <div className="h-10 w-64 rounded bg-rule/50 mb-3" />
-          <div className="h-4 w-full max-w-md rounded bg-rule/50" />
+      <div className="min-h-[calc(100vh-64px)] bg-grid-paper px-4 sm:px-6 py-10">
+        <div className="mx-auto max-w-5xl studio-panel p-8 animate-pulse">
+          <div className="h-10 w-64 rounded bg-surface mb-4" />
+          <div className="h-4 w-full max-w-md rounded bg-surface" />
         </div>
       </div>
     )
@@ -64,10 +63,9 @@ export default function UserProfilePage() {
 
   if (notFound || !profile) {
     return (
-      <div className="min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12">
-        <div className="mx-auto max-w-2xl rounded-xl border-2 border-ink bg-card p-8 shadow-[8px_8px_0px_0px_rgba(17,17,17,1)]">
-          <span className="label text-alert">404 — Not Found</span>
-          <h1 className="mt-2 text-4xl font-serif text-ink">
+      <div className="min-h-[calc(100vh-64px)] bg-grid-paper px-4 sm:px-6 py-10">
+        <div className="mx-auto max-w-2xl studio-panel p-10">
+          <h1 className="text-4xl font-serif text-ink">
             {error || 'Creator not found'}
           </h1>
           <p className="mt-2 text-sm text-muted">
@@ -78,9 +76,10 @@ export default function UserProfilePage() {
           <div className="mt-6">
             <Link
               to="/"
-              className="inline-flex items-center rounded border-2 border-ink bg-paper px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-ink shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] hover:bg-signal hover:text-paper transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-4 py-2 text-xs font-medium text-ink hover:border-hook/60 hover:text-hook transition-colors"
             >
-              &larr; Back to Home
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Home
             </Link>
           </div>
         </div>
@@ -89,32 +88,34 @@ export default function UserProfilePage() {
   }
 
   const isOwnProfile = user?.id === profile.id
+  const initials = profile.displayName
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
 
   return (
-    <div className="min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12">
-      <div className="mx-auto max-w-4xl space-y-8">
-        <div className="rounded-xl border-2 border-ink bg-card p-8 shadow-[8px_8px_0px_0px_rgba(17,17,17,1)]">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b-2 border-ink pb-6">
+    <div className="min-h-[calc(100vh-64px)] bg-grid-paper px-4 sm:px-6 py-10">
+      <div className="mx-auto max-w-5xl space-y-10">
+        <div className="studio-panel p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b border-rule pb-7">
             <div className="flex items-start gap-4">
-              <div className="rounded-lg border-2 border-ink bg-paper p-3 shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]">
-                <Logo className="h-10 w-10 text-signal" />
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-rule bg-surface font-serif text-2xl text-hook">
+                {initials}
               </div>
               <div>
-                <span className="label hook-mark text-[10px]">
-                  PUBLIC CREATOR
-                </span>
-                <h1 className="mt-1 text-4xl font-serif text-ink tracking-tight">
+                <h1 className="text-4xl sm:text-5xl font-serif text-ink tracking-[-0.02em]">
                   {profile.displayName}
                 </h1>
-                <p className="mt-1 text-xs text-muted font-sans">
-                  Member since{' '}
-                  <span className="font-medium text-ink">
-                    {new Date(profile.createdAt).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
-                  </span>
+                <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted">
+                  <Calendar className="h-3.5 w-3.5" />
+                  Joined{' '}
+                  {new Date(profile.createdAt).toLocaleDateString(undefined, {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
                 </p>
               </div>
             </div>
@@ -123,9 +124,10 @@ export default function UserProfilePage() {
               {isOwnProfile ? (
                 <Link
                   to="/me"
-                  className="inline-flex items-center justify-center rounded border-2 border-ink bg-paper px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-ink shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] hover:bg-signal hover:text-paper transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-4 py-2 text-xs font-medium text-ink hover:border-hook/60 hover:text-hook transition-colors"
                 >
-                  Edit Profile
+                  <Settings2 className="h-3.5 w-3.5" />
+                  Edit profile
                 </Link>
               ) : (
                 <FollowButton
@@ -140,31 +142,28 @@ export default function UserProfilePage() {
             </div>
           </div>
 
-          <div className="mt-6">
-            <h2 className="label text-muted mb-2">Bio</h2>
-            <p className="text-sm text-ink leading-relaxed whitespace-pre-line">
-              {profile.bio || (
-                <span className="text-muted italic">No bio yet.</span>
-              )}
-            </p>
-          </div>
+          <p className="mt-6 max-w-2xl text-sm text-ink/90 leading-relaxed whitespace-pre-line">
+            {profile.bio || (
+              <span className="text-muted italic">No bio yet.</span>
+            )}
+          </p>
 
-          <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-rule pt-6">
-            <div className="rounded border border-rule bg-paper/60 p-4 text-center">
-              <dt className="label text-muted mb-1">Followers</dt>
-              <dd className="text-2xl font-serif text-ink">
+          <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-rule pt-6">
+            <div className="rounded-xl bg-paper/70 border border-rule/70 px-4 py-3.5">
+              <dt className="text-xs text-muted">Followers</dt>
+              <dd className="mt-1 text-2xl font-serif text-ink tabular">
                 {profile.followerCount}
               </dd>
             </div>
-            <div className="rounded border border-rule bg-paper/60 p-4 text-center">
-              <dt className="label text-muted mb-1">Following</dt>
-              <dd className="text-2xl font-serif text-ink">
+            <div className="rounded-xl bg-paper/70 border border-rule/70 px-4 py-3.5">
+              <dt className="text-xs text-muted">Following</dt>
+              <dd className="mt-1 text-2xl font-serif text-ink tabular">
                 {profile.followingCount}
               </dd>
             </div>
-            <div className="rounded border border-rule bg-paper/60 p-4 text-center">
-              <dt className="label text-muted mb-1">Tracks</dt>
-              <dd className="text-2xl font-serif text-ink">
+            <div className="rounded-xl bg-paper/70 border border-rule/70 px-4 py-3.5">
+              <dt className="text-xs text-muted">Tracks</dt>
+              <dd className="mt-1 text-2xl font-serif text-ink tabular">
                 {profile.trackCount}
               </dd>
             </div>

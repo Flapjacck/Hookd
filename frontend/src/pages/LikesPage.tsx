@@ -49,21 +49,20 @@ export default function LikesPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-10 border-b-2 border-ink pb-6">
-          <span className="label hook-mark text-[10px]">YOUR COLLECTION</span>
-          <h1 className="mt-2 text-4xl md:text-5xl font-serif tracking-tight text-ink">
+    <div className="min-h-[calc(100vh-64px)] bg-grid-paper px-4 sm:px-6 py-10">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-8 border-b border-rule pb-7">
+          <h1 className="text-4xl sm:text-5xl font-serif tracking-[-0.02em] text-ink">
             Liked Tracks
           </h1>
-          <p className="mt-2 text-sm text-muted font-sans">
-            Audio hooks you&apos;ve saved with a like.
+          <p className="mt-2 text-sm text-muted">
+            Audio hooks you&apos;ve saved to your personal crate.
           </p>
         </div>
 
         {error && (
           <div
-            className="mb-6 rounded border-2 border-alert bg-alert/10 px-4 py-3 text-sm font-medium text-alert"
+            className="mb-6 rounded-xl border border-alert/50 bg-alert/10 px-4 py-3 text-sm text-alert"
             role="alert"
           >
             {error}
@@ -71,35 +70,32 @@ export default function LikesPage() {
         )}
 
         {isLoading ? (
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-32 rounded-lg border-2 border-ink bg-card p-5 shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] animate-pulse"
+                className="h-44 rounded-2xl border border-rule bg-card/70 p-5 animate-pulse"
               />
             ))}
           </div>
         ) : tracks.length === 0 ? (
-          <div className="rounded-xl border-2 border-ink bg-card p-10 text-center shadow-[8px_8px_0px_0px_rgba(17,17,17,1)]">
-            <span className="label text-muted">Empty</span>
-            <h2 className="mt-2 text-3xl font-serif text-ink">
-              No liked tracks yet
-            </h2>
+          <div className="studio-panel p-12 text-center">
+            <h2 className="text-3xl font-serif text-ink">No liked tracks yet</h2>
             <p className="mt-2 text-sm text-muted">
-              Explore the feed and like tracks to save them here.
+              Hit the heart on any hook to save it here for quick listening.
             </p>
             <div className="mt-6">
               <Link
                 to="/"
-                className="inline-flex items-center rounded border-2 border-ink bg-signal px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)]"
+                className="inline-flex items-center rounded-full bg-hook px-5 py-2.5 text-xs font-semibold text-paper hover:brightness-95 transition"
               >
-                Explore Tracks
+                Explore tracks
               </Link>
             </div>
           </div>
         ) : (
           <>
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               {tracks.map((track) => (
                 <TrackCard key={track.id} track={track} />
               ))}
@@ -111,9 +107,9 @@ export default function LikesPage() {
                   type="button"
                   onClick={() => void handleLoadMore()}
                   disabled={isLoadingMore}
-                  className="cursor-pointer rounded border-2 border-ink bg-paper px-6 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-ink shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] hover:bg-signal hover:text-paper disabled:opacity-50"
+                  className="cursor-pointer rounded-full border border-rule bg-card px-6 py-2.5 text-xs font-medium text-ink hover:border-hook/60 hover:text-hook transition-colors disabled:opacity-50"
                 >
-                  {isLoadingMore ? 'Loading...' : 'Load more'}
+                  {isLoadingMore ? 'Loading more...' : 'Load more liked tracks'}
                 </button>
               </div>
             )}

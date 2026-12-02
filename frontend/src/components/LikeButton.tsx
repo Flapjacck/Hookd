@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { motion } from 'motion/react'
+import { Heart } from 'lucide-react'
 import { ApiError } from '../api/client'
 import { getLikeStatus, likeTrack, unlikeTrack } from '../api/social'
 import { useAuth } from '../context/useAuth'
@@ -46,9 +48,9 @@ export default function LikeButton({
     return (
       <Link
         to="/login"
-        className="inline-flex items-center gap-1.5 rounded border-2 border-ink bg-paper px-3 py-1.5 font-mono text-xs font-bold text-ink shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] hover:bg-signal hover:text-paper transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface/60 px-3 py-1.5 text-xs font-medium text-muted hover:border-ink/40 hover:text-ink transition-colors tabular"
       >
-        <span>&hearts;</span>
+        <Heart className="h-3.5 w-3.5" />
         <span>{likeCount}</span>
       </Link>
     )
@@ -76,19 +78,26 @@ export default function LikeButton({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <button
+      <motion.button
         type="button"
+        whileTap={{ scale: 0.9 }}
         onClick={() => void handleToggle()}
         disabled={isLoading || isSubmitting}
-        className={`cursor-pointer inline-flex items-center gap-1.5 rounded border-2 border-ink px-3 py-1.5 font-mono text-xs font-bold shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] transition-colors disabled:opacity-50 ${
+        aria-label={liked ? 'Unlike track' : 'Like track'}
+        aria-pressed={liked}
+        className={`cursor-pointer inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors tabular disabled:opacity-50 ${
           liked
-            ? 'bg-signal text-paper'
-            : 'bg-paper text-ink hover:bg-signal/15'
+            ? 'border-alert/60 bg-alert/15 text-alert'
+            : 'border-rule bg-surface/60 text-muted hover:border-ink/40 hover:text-ink'
         }`}
       >
-        <span>&hearts;</span>
+        <Heart
+          className={`h-3.5 w-3.5 transition-transform ${
+            liked ? 'fill-current scale-110' : ''
+          }`}
+        />
         <span>{likeCount}</span>
-      </button>
+      </motion.button>
       {error && (
         <p className="text-[11px] font-medium text-alert" role="alert">
           {error}
