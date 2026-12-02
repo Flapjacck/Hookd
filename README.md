@@ -305,6 +305,39 @@ Smoke test from the running backend container:
 docker compose exec backend node dist/scripts/storage-smoke.js
 ```
 
+## Verify it works
+
+Start the stack and run the live checks:
+
+```sh
+docker compose up -d --build
+node scripts/smoke.cjs
+```
+
+Use `node scripts/smoke.cjs --no-restart` to skip the persistence restart.
+
+| Check | What it proves |
+| --- | --- |
+| health | Database and storage are ok |
+| ports | Only frontend port 8080 is published |
+| replicas | Both backend copies answer |
+| end to end | Signup, upload, Range stream, like and search work |
+| persistence | Track, like and audio survive down and up |
+| cleanup | The test track is deleted |
+
+Run these commands for the demo video:
+
+| Commands | What it shows |
+| --- | --- |
+| `curl -i http://localhost:8080/api/health` | Database and storage are ok |
+| `docker compose ps` | Only `frontend` publishes port 8080 |
+| `for i in 1 2 3 4 5 6; do curl -s localhost:8080/api/health; echo; done` | `instance` switches between backend copies |
+| `node scripts/seed-demo.cjs` | Creates demo content to check against |
+| `docker compose down` then `docker compose up -d`, then `curl -r 0-99 -o /dev/null -w '%{http_code}\n' 'http://localhost:8080/api/tracks/<track-id>/stream'` | The same seeded track still streams after restart |
+| `docker compose stop db`, `curl -i http://localhost:8080/api/health`, then `docker compose start db` | Health returns 503 while the database is stopped, then returns to ok |
+
+`docker compose down -v` wipes the data, so use it only when you mean to reset.
+
 ## Verification & Code Quality
 
 Run the full verification suite locally before committing or opening pull requests:
@@ -316,6 +349,8 @@ node scripts/verify.cjs
 # Or on Unix / Bash
 bash scripts/verify.sh
 ```
+
+`node scripts/verify.cjs --live` adds the live checks.
 
 - **Architecture & API Contracts:** See [`docs/architecture.md`](docs/architecture.md) for network maps, request sequence diagrams, and endpoint specifications.
 - **Security Policy:** See [`SECURITY.md`](SECURITY.md) for prototype vs. cloud security controls and vulnerability handling.
