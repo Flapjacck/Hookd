@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useAuth } from '../context/useAuth'
+import { Eye, EyeOff } from 'lucide-react'
 import { ApiError } from '../api/client'
-import Logo from '../components/Logo'
+import { useAuth } from '../context/useAuth'
 import PasswordAudit from '../components/PasswordAudit'
 
 export default function SignupPage() {
-  const { user, signup } = useAuth()
+  const { signup } = useAuth()
   const navigate = useNavigate()
 
   const [displayName, setDisplayName] = useState('')
@@ -17,196 +17,155 @@ export default function SignupPage() {
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Real-time password requirement evaluations
   const isLengthValid = password.length >= 8 && password.length <= 72
   const hasLetters = /[a-zA-Z]/.test(password)
   const hasNumberOrSymbol = /[\d\W_]/.test(password)
   const isMatchValid = password.length > 0 && password === confirmPassword
   const hasStartedPassword = password.length > 0
 
-  if (user) {
-    return (
-      <div className="mx-auto max-w-md px-6 py-20 text-center">
-        <span className="label hook-mark">Active Session</span>
-        <h1 className="mt-4 text-4xl font-serif text-ink">
-          You already have an active profile
-        </h1>
-        <p className="mt-3 text-sm text-muted font-sans">
-          Signed in as <strong>{user.displayName}</strong> ({user.email}).
-        </p>
-        <div className="mt-8">
-          <Link
-            to="/me"
-            className="inline-block rounded-md bg-ink px-6 py-3 text-xs font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_#2d3cff] hover:bg-signal transition-all"
-          >
-            Go to Your Profile &rarr;
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    const trimmedName = displayName.trim()
-    const trimmedEmail = email.trim()
+    if (isSubmitting) return
 
-    if (!trimmedName || trimmedName.length > 50) {
-      setError('Please provide a display name between 1 and 50 characters.')
+    if (!displayName.trim()) {
+      setError('Display name is required.')
       return
     }
-
-    if (!trimmedEmail) {
-      setError('Please enter your email address.')
-      return
-    }
-
     if (!isLengthValid) {
       setError('Password must be between 8 and 72 characters.')
       return
     }
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match. Please verify your entries.')
+    if (!isMatchValid) {
+      setError('Passwords do not match.')
       return
     }
 
     try {
       setIsSubmitting(true)
       setError('')
-      await signup(trimmedEmail, password, trimmedName)
+      await signup(email.trim(), password, displayName.trim())
       navigate('/', { replace: true })
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message)
-      } else {
-        setError('Unable to create account. Please check your connection.')
-      }
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Unable to create account. Check your connection.'
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12 flex items-center justify-center">
-      <div className="w-full max-w-lg rounded-xl border-2 border-ink bg-card p-8 shadow-[8px_8px_0px_0px_rgba(17,17,17,1)] transition-all">
-        {/* Animated Soundwave Masthead Header */}
-        <div className="border-b-2 border-ink pb-5 text-center">
-          <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="flex items-end gap-1 h-7 text-signal" aria-hidden>
-              <div className="w-1 bg-signal rounded-full wave-bar-1" />
-              <div className="w-1 bg-signal rounded-full wave-bar-2" />
-              <div className="w-1 bg-signal rounded-full wave-bar-3" />
-            </div>
-            <Logo className="h-9 w-9 text-ink transition-transform hover:scale-110 duration-200" />
-            <div className="flex items-end gap-1 h-7 text-signal" aria-hidden>
-              <div className="w-1 bg-signal rounded-full wave-bar-4" />
-              <div className="w-1 bg-signal rounded-full wave-bar-5" />
-              <div className="w-1 bg-signal rounded-full wave-bar-6" />
-            </div>
-          </div>
-          <div className="flex items-center justify-center gap-2 mb-1">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-signal opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-signal" />
-            </span>
-            <span className="label hook-mark text-[10px] tracking-wider">
-              REGISTRATION DESK
-            </span>
-          </div>
-          <h1 className="mt-2 text-4xl font-serif text-ink tracking-tight">
-            Claim Your Handle
+    <div className="min-h-[calc(100vh-64px)] bg-grid-paper flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md studio-panel p-7 sm:p-8">
+        <div className="border-b border-rule pb-5 mb-6">
+          <h1 className="text-4xl font-serif text-ink tracking-[-0.02em]">
+            Create your studio
           </h1>
-          <p className="mt-1 text-xs text-muted font-sans">
-            Stream, discover, and upload short-form hooks.
+          <p className="mt-1.5 text-sm text-muted">
+            Publish audio hooks, follow creators, and build your liked crate.
           </p>
         </div>
 
         {error && (
           <div
+            className="mb-5 rounded-xl border border-alert/50 bg-alert/10 px-4 py-3 text-xs text-alert"
             role="alert"
-            className="my-5 rounded border-l-4 border-alert bg-alert/10 p-3.5 text-xs text-ink font-medium"
           >
-            <strong className="text-alert uppercase tracking-wider block mb-0.5">
-              Notice
-            </strong>
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
-            <label htmlFor="signup-name" className="block label text-ink mb-1.5">
-              Display Name
+            <label
+              htmlFor="signup-name"
+              className="block text-xs font-medium text-muted mb-1.5"
+            >
+              Display name
             </label>
             <input
               id="signup-name"
               type="text"
-              required
-              maxLength={50}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full rounded-md border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-signal focus:bg-card focus:shadow-[3px_3px_0px_0px_#2d3cff] focus:outline-none transition-all"
-              placeholder="e.g. Thelonious Monk"
+              maxLength={50}
+              required
+              placeholder="Vinyl Architect"
+              className="w-full rounded-xl border border-rule bg-paper/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-signal focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="signup-email" className="block label text-ink mb-1.5">
-              Email Address
+            <label
+              htmlFor="signup-email"
+              className="block text-xs font-medium text-muted mb-1.5"
+            >
+              Email address
             </label>
             <input
               id="signup-email"
               type="email"
-              autoComplete="email"
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-signal focus:bg-card focus:shadow-[3px_3px_0px_0px_#2d3cff] focus:outline-none transition-all"
-              placeholder="you@domain.com"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              className="w-full rounded-xl border border-rule bg-paper/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-signal focus:outline-none"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="signup-password" className="label text-ink">
-                Create Password
+              <label
+                htmlFor="signup-password"
+                className="text-xs font-medium text-muted"
+              >
+                Password
               </label>
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="text-[11px] font-mono text-muted hover:text-signal transition-colors"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="cursor-pointer inline-flex items-center gap-1 text-xs text-muted hover:text-ink"
               >
-                {showPassword ? 'Hide' : 'Show'}
+                {showPassword ? (
+                  <>
+                    <EyeOff className="h-3.5 w-3.5" /> Hide
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-3.5 w-3.5" /> Show
+                  </>
+                )}
               </button>
             </div>
             <input
               id="signup-password"
               type={showPassword ? 'text' : 'password'}
-              autoComplete="new-password"
-              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border-2 border-rule bg-paper/50 px-3.5 py-2.5 text-sm text-ink focus:border-signal focus:bg-card focus:shadow-[3px_3px_0px_0px_#2d3cff] focus:outline-none transition-all"
+              required
+              autoComplete="new-password"
+              className="w-full rounded-xl border border-rule bg-paper/70 px-3.5 py-2.5 text-sm text-ink focus:border-signal focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="signup-confirm" className="block label text-ink mb-1.5">
-              Confirm Password
+            <label
+              htmlFor="signup-confirm"
+              className="block text-xs font-medium text-muted mb-1.5"
+            >
+              Confirm password
             </label>
             <input
               id="signup-confirm"
               type={showPassword ? 'text' : 'password'}
-              autoComplete="new-password"
-              required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className={`w-full rounded-md border-2 px-3.5 py-2.5 text-sm text-ink focus:bg-card focus:outline-none transition-all ${
-                confirmPassword.length > 0 && !isMatchValid
-                  ? 'border-alert bg-alert/5 focus:border-alert'
-                  : 'border-rule bg-paper/50 focus:border-signal focus:shadow-[3px_3px_0px_0px_#2d3cff]'
-              }`}
+              required
+              autoComplete="new-password"
+              className="w-full rounded-xl border border-rule bg-paper/70 px-3.5 py-2.5 text-sm text-ink focus:border-signal focus:outline-none"
             />
           </div>
 
@@ -222,21 +181,21 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={isSubmitting || !isLengthValid || !isMatchValid}
-            className="w-full cursor-pointer rounded-md bg-ink py-3 text-xs font-bold uppercase tracking-wider text-paper shadow-[4px_4px_0px_0px_#2d3cff] hover:bg-signal hover:shadow-[5px_5px_0px_0px_#111111] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_0px_#111111] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0 transition-all"
+            className="w-full cursor-pointer rounded-full bg-hook px-5 py-3 text-xs font-semibold text-paper shadow-[0_10px_28px_-6px_rgba(228,255,58,0.45)] hover:brightness-95 transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {isSubmitting ? 'Registering Account...' : 'Complete Registration →'}
+            {isSubmitting ? 'Creating account...' : 'Create account'}
           </button>
         </form>
 
-        <div className="mt-8 flex items-center justify-between border-t-2 border-rule pt-4 text-xs text-muted">
-          <span>Already registered with Hookd?</span>
+        <p className="mt-6 text-center text-xs text-muted">
+          Already have an account?{' '}
           <Link
             to="/login"
-            className="font-bold text-signal hover:text-ink hover:underline transition-colors"
+            className="font-medium text-ink hover:text-hook underline underline-offset-4"
           >
-            Sign in &rarr;
+            Sign in
           </Link>
-        </div>
+        </p>
       </div>
     </div>
   )

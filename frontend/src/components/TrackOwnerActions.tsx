@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { Pencil, Trash2 } from 'lucide-react'
 import { ApiError } from '../api/client'
 import { deleteTrack, updateTrack, type Track } from '../api/tracks'
 
@@ -67,10 +68,10 @@ export default function TrackOwnerActions({
   }
 
   return (
-    <div className="mt-6 border-t-2 border-ink pt-6 space-y-4">
+    <div className="mt-7 border-t border-rule pt-6 space-y-4">
       {error && (
         <div
-          className="rounded border-2 border-alert bg-alert/10 px-4 py-2.5 text-xs font-medium text-alert"
+          className="rounded-xl border border-alert/50 bg-alert/10 px-4 py-2.5 text-xs text-alert"
           role="alert"
         >
           {error}
@@ -80,8 +81,8 @@ export default function TrackOwnerActions({
       {isEditing ? (
         <form onSubmit={(e) => void handleSave(e)} className="space-y-4">
           <div>
-            <label htmlFor="edit-title" className="label block text-ink mb-1">
-              Title *
+            <label htmlFor="edit-title" className="block text-xs font-medium text-muted mb-1.5">
+              Title
             </label>
             <input
               id="edit-title"
@@ -91,11 +92,11 @@ export default function TrackOwnerActions({
               maxLength={100}
               required
               disabled={isSubmitting}
-              className="w-full rounded border-2 border-ink bg-paper px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-signal"
+              className="w-full rounded-xl border border-rule bg-paper/70 px-3.5 py-2.5 text-sm text-ink focus:border-signal focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="edit-desc" className="label block text-ink mb-1">
+            <label htmlFor="edit-desc" className="block text-xs font-medium text-muted mb-1.5">
               Description
             </label>
             <textarea
@@ -105,16 +106,16 @@ export default function TrackOwnerActions({
               maxLength={2000}
               rows={3}
               disabled={isSubmitting}
-              className="w-full rounded border-2 border-ink bg-paper px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-signal"
+              className="w-full rounded-xl border border-rule bg-paper/70 px-3.5 py-2.5 text-sm text-ink focus:border-signal focus:outline-none"
             />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="cursor-pointer rounded border-2 border-ink bg-signal px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] disabled:opacity-50"
+              className="cursor-pointer rounded-full bg-hook px-5 py-2 text-xs font-semibold text-paper hover:brightness-95 transition disabled:opacity-50"
             >
-              {isSubmitting ? 'Saving...' : 'Save Changes'}
+              {isSubmitting ? 'Saving...' : 'Save changes'}
             </button>
             <button
               type="button"
@@ -125,43 +126,44 @@ export default function TrackOwnerActions({
                 setError('')
               }}
               disabled={isSubmitting}
-              className="cursor-pointer rounded border-2 border-ink bg-paper px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-ink"
+              className="cursor-pointer rounded-full border border-rule bg-surface px-4 py-2 text-xs font-medium text-muted hover:text-ink"
             >
               Cancel
             </button>
           </div>
         </form>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => {
               setIsEditing(true)
               setConfirmDelete(false)
             }}
-            className="cursor-pointer rounded border-2 border-ink bg-paper px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-ink shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] hover:bg-signal hover:text-paper transition-colors"
+            className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-4 py-2 text-xs font-medium text-ink hover:border-hook/60 hover:text-hook transition-colors"
           >
-            Edit Track
+            <Pencil className="h-3.5 w-3.5" />
+            Edit track
           </button>
 
           {confirmDelete ? (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono text-alert font-bold">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-alert font-medium">
                 Delete permanently?
               </span>
               <button
                 type="button"
                 onClick={() => void handleDelete()}
                 disabled={isSubmitting}
-                className="cursor-pointer rounded border-2 border-ink bg-alert px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider text-paper disabled:opacity-50"
+                className="cursor-pointer rounded-full bg-alert px-4 py-2 text-xs font-semibold text-paper disabled:opacity-50"
               >
-                {isSubmitting ? 'Deleting...' : 'Confirm Delete'}
+                {isSubmitting ? 'Deleting...' : 'Confirm delete'}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
                 disabled={isSubmitting}
-                className="cursor-pointer rounded border border-rule bg-paper px-3 py-2 text-xs font-mono text-ink"
+                className="cursor-pointer rounded-full border border-rule bg-surface px-3.5 py-2 text-xs text-muted hover:text-ink"
               >
                 Cancel
               </button>
@@ -170,8 +172,9 @@ export default function TrackOwnerActions({
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="cursor-pointer rounded border-2 border-ink bg-paper px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-alert shadow-[3px_3px_0px_0px_rgba(17,17,17,1)] hover:bg-alert hover:text-paper transition-colors"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-alert/40 bg-alert/10 px-4 py-2 text-xs font-medium text-alert hover:bg-alert hover:text-paper transition-colors"
             >
+              <Trash2 className="h-3.5 w-3.5" />
               Delete
             </button>
           )}

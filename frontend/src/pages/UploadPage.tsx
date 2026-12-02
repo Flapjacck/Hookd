@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { FileAudio, UploadCloud } from 'lucide-react'
 import { ApiError } from '../api/client'
 import { uploadTrack } from '../api/tracks'
 
@@ -25,7 +26,7 @@ export default function UploadPage() {
 
     if (!selected.type.startsWith('audio/')) {
       setFile(null)
-      setError('Please select a valid audio file (audio/*).')
+      setError('Select a valid audio file (MP3, WAV, OGG, FLAC, or M4A).')
       return
     }
 
@@ -36,6 +37,9 @@ export default function UploadPage() {
     }
 
     setFile(selected)
+    if (!title.trim()) {
+      setTitle(selected.name.replace(/\.[^/.]+$/, '').slice(0, 100))
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -46,7 +50,7 @@ export default function UploadPage() {
     const trimmedDesc = description.trim()
 
     if (!file) {
-      setError('Please choose an audio file to upload.')
+      setError('Choose an audio file to upload.')
       return
     }
 
@@ -74,25 +78,24 @@ export default function UploadPage() {
       const track = await uploadTrack(formData, setProgress)
       navigate(`/tracks/${track.id}`)
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message)
-      } else {
-        setError('Upload failed. Please check your connection and try again.')
-      }
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Upload failed. Check your connection and try again.'
+      )
     } finally {
       setIsUploading(false)
     }
   }
 
   return (
-    <div className="min-h-[calc(100vh-73px)] bg-grid-paper px-6 py-12">
-      <div className="mx-auto max-w-2xl rounded-xl border-2 border-ink bg-card p-8 shadow-[8px_8px_0px_0px_rgba(17,17,17,1)]">
-        <div className="border-b-2 border-ink pb-5 mb-6">
-          <span className="label hook-mark text-[10px]">STUDIO UPLOAD</span>
-          <h1 className="mt-2 text-4xl font-serif text-ink tracking-tight">
+    <div className="min-h-[calc(100vh-64px)] bg-grid-paper px-4 sm:px-6 py-10">
+      <div className="mx-auto max-w-2xl studio-panel p-6 sm:p-8">
+        <div className="border-b border-rule pb-5 mb-6">
+          <h1 className="text-4xl sm:text-5xl font-serif text-ink tracking-[-0.02em]">
             Upload Audio Hook
           </h1>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1.5 text-sm text-muted">
             MP3, WAV, OGG, FLAC, or M4A up to 50 MB.
           </p>
         </div>
@@ -100,7 +103,7 @@ export default function UploadPage() {
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
           {error && (
             <div
-              className="rounded border-2 border-alert bg-alert/10 px-4 py-3 text-xs font-medium text-alert"
+              className="rounded-xl border border-alert/50 bg-alert/10 px-4 py-3 text-xs text-alert"
               role="alert"
             >
               {error}
@@ -108,30 +111,57 @@ export default function UploadPage() {
           )}
 
           <div>
-            <label htmlFor="audio-file" className="label block text-ink mb-2">
-              Audio File *
+            <label
+              htmlFor="audio-file"
+              className="block text-xs font-medium text-muted mb-2"
+            >
+              Audio file
             </label>
-            <input
-              id="audio-file"
-              type="file"
-              accept="audio/*"
-              onChange={handleFileChange}
-              disabled={isUploading}
-              className="block w-full rounded border-2 border-ink bg-paper px-3 py-2 text-xs font-mono text-ink file:mr-4 file:rounded file:border file:border-ink file:bg-card file:px-3 file:py-1 file:text-xs file:font-bold file:text-ink"
-            />
-            {file && (
-              <p className="mt-1.5 text-[11px] font-mono text-muted">
-                Selected: {file.name} ({(file.size / (1024 * 1024)).toFixed(2)} MB)
-              </p>
-            )}
+            <label
+              htmlFor="audio-file"
+              className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-rule bg-paper/70 px-6 py-8 text-center cursor-pointer hover:border-hook/60 hover:bg-surface/40 transition-colors"
+            >
+              {file ? (
+                <>
+                  <FileAudio className="h-7 w-7 text-hook" />
+                  <span className="text-sm font-medium text-ink">
+                    {file.name}
+                  </span>
+                  <span className="font-mono text-xs text-muted tabular">
+                    {(file.size / (1024 * 1024)).toFixed(2)} MB
+                  </span>
+                </>
+              ) : (
+                <>
+                  <UploadCloud className="h-7 w-7 text-muted" />
+                  <span className="text-sm font-medium text-ink">
+                    Choose an audio file
+                  </span>
+                  <span className="text-xs text-muted">
+                    Max size 50 MB
+                  </span>
+                </>
+              )}
+              <input
+                id="audio-file"
+                type="file"
+                accept="audio/*"
+                onChange={handleFileChange}
+                disabled={isUploading}
+                className="sr-only"
+              />
+            </label>
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label htmlFor="track-title" className="label text-ink">
-                Title *
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="track-title"
+                className="text-xs font-medium text-muted"
+              >
+                Title
               </label>
-              <span className="font-mono text-[11px] text-muted">
+              <span className="font-mono text-[11px] text-muted tabular">
                 {title.length} / 100
               </span>
             </div>
@@ -143,17 +173,20 @@ export default function UploadPage() {
               maxLength={100}
               required
               disabled={isUploading}
-              placeholder="e.g. Late Night Breakbeat"
-              className="w-full rounded border-2 border-ink bg-paper px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-signal"
+              placeholder="Late Night Breakbeat"
+              className="w-full rounded-xl border border-rule bg-paper/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-signal focus:outline-none"
             />
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label htmlFor="track-description" className="label text-ink">
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                htmlFor="track-description"
+                className="text-xs font-medium text-muted"
+              >
                 Description
               </label>
-              <span className="font-mono text-[11px] text-muted">
+              <span className="font-mono text-[11px] text-muted tabular">
                 {description.length} / 2000
               </span>
             </div>
@@ -164,20 +197,20 @@ export default function UploadPage() {
               maxLength={2000}
               rows={4}
               disabled={isUploading}
-              placeholder="Gear used, BPM, key, or notes..."
-              className="w-full rounded border-2 border-ink bg-paper px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-signal"
+              placeholder="Gear used, BPM, key, or studio notes..."
+              className="w-full rounded-xl border border-rule bg-paper/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-signal focus:outline-none"
             />
           </div>
 
           {isUploading && (
             <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono text-ink">
+              <div className="flex justify-between font-mono text-xs text-ink tabular">
                 <span>Uploading...</span>
                 <span>{progress}%</span>
               </div>
-              <div className="h-2.5 w-full overflow-hidden rounded border border-ink bg-paper">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-surface">
                 <div
-                  className="h-full bg-signal transition-all duration-150"
+                  className="h-full bg-hook transition-all duration-150"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -187,9 +220,9 @@ export default function UploadPage() {
           <button
             type="submit"
             disabled={isUploading || !file || !title.trim()}
-            className="w-full cursor-pointer rounded border-2 border-ink bg-signal px-4 py-3 text-xs font-mono font-bold uppercase tracking-wider text-paper shadow-[4px_4px_0px_0px_rgba(17,17,17,1)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full cursor-pointer rounded-full bg-hook px-5 py-3 text-xs font-semibold text-paper shadow-[0_10px_28px_-6px_rgba(228,255,58,0.45)] hover:brightness-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isUploading ? `Uploading (${progress}%)...` : 'Publish Track'}
+            {isUploading ? `Uploading (${progress}%)...` : 'Publish track'}
           </button>
         </form>
       </div>
