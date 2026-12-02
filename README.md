@@ -261,6 +261,21 @@ scripts/restore.sh backups/<timestamp>
 
 These scripts need bash. On Windows, use Git Bash or WSL.
 
+## Demo data
+
+The seed creates 4 demo artists with tracks, likes, follows and plays.
+
+```sh
+docker compose up -d
+node scripts/seed-demo.cjs
+```
+
+All accounts use the password `hookd-demo-2026`. These accounts are for local demos only. Running the seed twice is safe.
+
+To start over from an empty stack, run `docker compose down -v`, then `docker compose up -d`, then seed again.
+
+Log in as `maya@example.com` to see a following feed.
+
 ## Database
 
 Open a shell in Postgres:
