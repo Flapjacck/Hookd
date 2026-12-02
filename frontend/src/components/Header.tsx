@@ -1,18 +1,12 @@
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useAuth } from '../context/useAuth'
 import Logo from './Logo'
 
 export default function Header() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-
-  async function handleLogout() {
-    await logout()
-    navigate('/')
-  }
+  const { user } = useAuth()
 
   return (
-    <header className="border-b border-rule bg-paper">
+    <header className="border-b-2 border-ink bg-paper">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
         <Link to="/" className="flex items-center gap-2 group">
           <Logo className="h-7 w-7 text-ink group-hover:text-signal transition-colors" />
@@ -44,22 +38,13 @@ export default function Header() {
           <div className="h-4 w-px bg-rule" aria-hidden="true" />
 
           {user ? (
-            <div className="flex items-center gap-4">
-              <Link
-                to="/me"
-                className="text-sm font-medium text-ink hover:underline"
-              >
-                <span className="label text-muted mr-1">You:</span>
-                {user.displayName}
-              </Link>
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                className="cursor-pointer rounded border border-rule bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors"
-              >
-                Log out
-              </button>
-            </div>
+            <Link
+              to="/me"
+              className="rounded border-2 border-ink bg-card px-3 py-1 text-xs font-mono font-bold text-ink shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] hover:bg-signal hover:text-paper transition-colors"
+            >
+              <span className="text-muted mr-1 font-normal">YOU:</span>
+              {user.displayName}
+            </Link>
           ) : (
             <div className="flex items-center gap-3">
               <Link

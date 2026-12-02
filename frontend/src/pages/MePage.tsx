@@ -1,13 +1,20 @@
+import { useNavigate } from 'react-router'
 import { useAuth } from '../context/useAuth'
 import Logo from '../components/Logo'
 import ProfileEditForm from '../components/ProfileEditForm'
 import ChangePasswordForm from '../components/ChangePasswordForm'
 
 export default function MePage() {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
 
   if (!user) {
     return null
+  }
+
+  async function handleLogout() {
+    await logout()
+    navigate('/')
   }
 
   return (
@@ -43,6 +50,13 @@ export default function MePage() {
               <span className="rounded border-2 border-ink bg-paper px-3 py-1 font-mono text-xs uppercase tracking-wider text-ink font-bold shadow-[2px_2px_0px_0px_rgba(17,17,17,1)]">
                 Role: {user.role}
               </span>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="cursor-pointer rounded border-2 border-ink bg-paper px-3 py-1 font-mono text-xs uppercase tracking-wider text-alert font-bold shadow-[2px_2px_0px_0px_rgba(17,17,17,1)] hover:bg-alert hover:text-paper transition-colors"
+              >
+                Log out
+              </button>
             </div>
           </div>
 
