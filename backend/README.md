@@ -17,22 +17,9 @@ Fastify API in TypeScript.
 
 Compose sets these from `.env`. For `pnpm dev` on the host, export the same vars (or point `DATABASE_URL` at a local Postgres).
 
-## Auth routes
+## API routes
 
-| Method | Path | Notes |
-| ------ | ---- | ----- |
-| POST | `/api/auth/signup` | Create user; returns access token and sets refresh cookie |
-| POST | `/api/auth/login` | Same response shape; **5 requests per minute per IP** (429 after that) |
-| POST | `/api/auth/refresh` | Uses the refresh cookie; returns a new access token and the current user |
-| POST | `/api/auth/logout` | Revokes this browser's refresh token; always 204 |
-
-## Profile routes
-
-| Method | Path | Notes |
-| ------ | ---- | ----- |
-| GET | `/api/me` | Current user (includes email and `createdAt`); 401 if the token or user is gone |
-| PATCH | `/api/me` | Update `displayName` and/or `bio` only; `role`, `email` and unknown fields are 400 |
-| GET | `/api/users/:id` | Public profile (`id`, `displayName`, `bio`, `createdAt`); no login; 400 bad id, 404 unknown user |
+See the [API reference](../docs/api.md) for auth, profile, and other route details.
 
 ## Layout
 
