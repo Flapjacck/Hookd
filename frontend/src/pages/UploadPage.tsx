@@ -65,11 +65,11 @@ export default function UploadPage() {
     }
 
     const formData = new FormData()
-    formData.append('file', file)
     formData.append('title', trimmedTitle)
     if (trimmedDesc) {
       formData.append('description', trimmedDesc)
     }
+    formData.append('file', file)
 
     try {
       setIsUploading(true)
