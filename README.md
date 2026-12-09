@@ -6,8 +6,9 @@ Group members: Matthew Barber, Tyler Houmphavong, Spencer Kelly, Qianli Nie, Nic
 
 ## Links
 
-- Demo video: TODO: add link
-- Report (PDF): TODO: add link
+- [Demo video (YouTube)](https://youtu.be/jLhzZ17UTFA)
+- [Final report (PDF)](docs/report/CP400V_Hookd_Final_Report.pdf)
+- [Presentation slides (PPTX)](docs/report/Hookd_Demo_Slides.pptx)
 - [Architecture diagrams](docs/diagram/)
   - ![Proposed AWS architecture](docs/diagram/1-cloud.png)
     *Proposed AWS design.*
@@ -205,7 +206,7 @@ Each workflow only runs when files under that service change. The backend workfl
 backend/             API service
 frontend/            web app
 db/init/             database schema, app role and admin seed
-docs/                API reference, diagrams and architecture decisions
+docs/                API reference, diagrams, architecture decisions, report and slides
 scripts/             setup, demo, backup and verification scripts
 .github/workflows/   CI workflows
 ```
