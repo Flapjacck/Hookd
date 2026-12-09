@@ -36,6 +36,3 @@ Thumbs.db
 backups/
 # Database volume
 db/data/
-# Report PDFs
-docs/*.pdf
-demo-video-link.txt
