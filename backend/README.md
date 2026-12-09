@@ -56,7 +56,7 @@ curl localhost:3000/api/health
 Health example:
 
 ```json
-{"status":"ok","db":"ok","storage":"ok"}
+{"status":"ok","db":"ok","storage":"ok","instance":"<container id>"}
 ```
 
 Returns **503** with `status: "degraded"` if Postgres or storage is unreachable. Set `PORT` to change the listen port.
